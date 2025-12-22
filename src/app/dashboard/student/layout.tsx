@@ -34,7 +34,6 @@ export default function DashboardLayout({
 
   const navItems = [
     { name: "Dashboard", href: "/dashboard/student", icon: LayoutDashboard },
-    { name: "Subjects", href: "/dashboard/student/subjects", icon: BookOpen },
     { name: "Profile", href: "/dashboard/student/profile", icon: User },
   ]
 
@@ -50,7 +49,7 @@ export default function DashboardLayout({
               <SidebarMenuItem key={item.name}>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname.startsWith(item.href)}
+                  isActive={item.href === '/dashboard/student' ? pathname === item.href : pathname.startsWith(item.href)}
                   tooltip={{ children: item.name }}
                 >
                   <Link href={item.href}>
