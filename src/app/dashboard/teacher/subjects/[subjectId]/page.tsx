@@ -25,11 +25,13 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { subjects, students, attendanceRecords as allRecords } from "@/lib/data"
 import type { AttendanceStatus } from "@/lib/types"
+import { useToast } from "@/hooks/use-toast"
 
 export default function AttendancePage({ params: paramsPromise }: { params: Promise<{ subjectId: string }> }) {
-  const params = React.use(paramsPromise);
+  const params = React.use(paramsPromise)
   const [date, setDate] = React.useState<Date | undefined>(new Date())
   const subject = subjects.find(s => s.id === params.subjectId);
+  const { toast } = useToast()
 
   const [attendance, setAttendance] = React.useState<Record<string, AttendanceStatus>>({});
 
@@ -57,6 +59,16 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
   const handleAttendanceChange = (studentId: string, status: AttendanceStatus) => {
     setAttendance(prev => ({...prev, [studentId]: status}));
   }
+
+  const handleSave = () => {
+    // Here you would typically save the attendance data to your backend.
+    // For this example, we'll just show a toast notification.
+    console.log("Saving attendance:", attendance);
+    toast({
+      title: "Attendance Saved",
+      description: `Attendance for ${subject.name} on ${date ? format(date, "PPP") : ''} has been saved.`,
+    });
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -137,7 +149,7 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
             </Table>
           </div>
           <div className="flex justify-end">
-            <Button>Save Attendance</Button>
+            <Button onClick={handleSave}>Save Attendance</Button>
           </div>
         </CardContent>
       </Card>
