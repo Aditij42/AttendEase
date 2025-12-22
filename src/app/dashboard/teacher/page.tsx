@@ -24,13 +24,14 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { subjects as initialSubjects, teachers } from "@/lib/data"
+import { subjects, teachers } from "@/lib/data"
 import type { Subject } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 
 export default function TeacherDashboard() {
   const teacher = teachers[0]
-  const [subjects, setSubjects] = React.useState<Subject[]>(initialSubjects)
+  // Use a state to trigger re-render, but the source of truth is now the imported array
+  const [subjectCount, setSubjectCount] = React.useState(subjects.length)
   const [newSubjectName, setNewSubjectName] = React.useState("")
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)
   const { toast } = useToast()
@@ -41,7 +42,10 @@ export default function TeacherDashboard() {
         id: `sub${subjects.length + 1}`,
         name: newSubjectName.trim(),
       }
-      setSubjects(prev => [...prev, newSubject])
+      // Directly mutate the imported array
+      subjects.push(newSubject)
+      setSubjectCount(subjects.length) // Trigger re-render
+
       toast({
         title: "Subject Created",
         description: `"${newSubject.name}" has been added to your subjects.`,
