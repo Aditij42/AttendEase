@@ -41,7 +41,6 @@ export default function DashboardLayout({
 
   const studentNav = [
     { name: "Dashboard", href: "/dashboard/student", icon: LayoutDashboard },
-    { name: "Attendance", href: "/dashboard/student/attendance", icon: BarChart3 },
     { name: "Profile", href: "/dashboard/profile", icon: User },
   ]
 
