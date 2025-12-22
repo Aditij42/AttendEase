@@ -20,12 +20,31 @@ import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { students, subjects, attendanceRecords, enrollments } from "@/lib/data"
 import { format, subDays, getDay } from "date-fns"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { useToast } from "@/hooks/use-toast"
+import { PlusCircle } from "lucide-react"
 
 export default function StudentDashboard() {
   const student = students[0]
+  const { toast } = useToast()
   
-  const studentSubjects = enrollments
-    .filter(e => e.studentId === student.id)
+  const [studentEnrollments, setStudentEnrollments] = React.useState(() => enrollments.filter(e => e.studentId === student.id));
+
+  const [isJoinDialogOpen, setIsJoinDialogOpen] = React.useState(false);
+  const [subjectCode, setSubjectCode] = React.useState("");
+
+  const studentSubjects = studentEnrollments
     .map(e => subjects.find(s => s.id === e.subjectId))
     .filter((s): s is NonNullable<typeof s> => s !== undefined)
     .sort((a,b) => a.name.localeCompare(b.name));
@@ -56,6 +75,36 @@ export default function StudentDashboard() {
     return records;
   }
 
+  const handleJoinSubject = () => {
+    const code = subjectCode.trim().toUpperCase();
+    if (!code) {
+      toast({ variant: "destructive", title: "Invalid Code", description: "Subject code cannot be empty." });
+      return;
+    }
+
+    const subjectToJoin = subjects.find(s => s.code.toUpperCase() === code);
+
+    if (!subjectToJoin) {
+      toast({ variant: "destructive", title: "Subject Not Found", description: "No subject found with that code." });
+      return;
+    }
+
+    const isAlreadyEnrolled = studentEnrollments.some(e => e.subjectId === subjectToJoin.id);
+    if (isAlreadyEnrolled) {
+      toast({ variant: "destructive", title: "Already Enrolled", description: `You are already enrolled in ${subjectToJoin.name}.` });
+      return;
+    }
+
+    const newEnrollment = { studentId: student.id, subjectId: subjectToJoin.id };
+    enrollments.push(newEnrollment); // Mutate global data
+    setStudentEnrollments(prev => [...prev, newEnrollment]);
+
+    toast({ title: "Successfully Enrolled", description: `You have joined ${subjectToJoin.name}.` });
+    setSubjectCode("");
+    setIsJoinDialogOpen(false);
+  };
+
+
   return (
      <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -63,6 +112,41 @@ export default function StudentDashboard() {
           <h1 className="text-3xl font-bold font-headline">Welcome, {student.name.split(' ')[0]}!</h1>
           <p className="text-muted-foreground">Here is your attendance overview.</p>
         </div>
+        <Dialog open={isJoinDialogOpen} onOpenChange={setIsJoinDialogOpen}>
+          <DialogTrigger asChild>
+            <Button size="sm" className="gap-1">
+              <PlusCircle className="h-4 w-4" />
+              Join Subject
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Join a New Subject</DialogTitle>
+              <DialogDescription>
+                Enter the unique code provided by your teacher to join their subject.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="code" className="text-right">
+                  Code
+                </Label>
+                <Input 
+                  id="code" 
+                  placeholder="e.g. CS301" 
+                  className="col-span-3"
+                  value={subjectCode}
+                  onChange={(e) => setSubjectCode(e.target.value)}
+                  autoCapitalize="characters"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+               <Button variant="outline" onClick={() => setIsJoinDialogOpen(false)}>Cancel</Button>
+              <Button onClick={handleJoinSubject}>Join</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
       
       {studentSubjects.length > 0 ? (
@@ -120,7 +204,7 @@ export default function StudentDashboard() {
         </Accordion>
       ) : (
          <p className="text-muted-foreground text-center py-12">
-            You are not enrolled in any subjects yet.
+            You are not enrolled in any subjects yet. Click "Join Subject" to get started.
         </p>
       )}
     </div>
