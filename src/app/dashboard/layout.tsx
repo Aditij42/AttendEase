@@ -35,7 +35,7 @@ export default function DashboardLayout({
 
   const teacherNav = [
     { name: "Dashboard", href: "/dashboard/teacher", icon: LayoutDashboard },
-    { name: "Subjects", href: "/dashboard/teacher/subjects", icon: BookOpen },
+    { name: "Subjects", href: "/dashboard/teacher", icon: BookOpen },
     { name: "Students", href: "/dashboard/teacher/students", icon: Users },
   ]
 
