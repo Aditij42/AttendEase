@@ -26,7 +26,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { subjects, students, attendanceRecords as allRecords } from "@/lib/data"
 import type { AttendanceStatus } from "@/lib/types"
 
-export default function AttendancePage({ params }: { params: { subjectId: string } }) {
+export default function AttendancePage({ params: paramsPromise }: { params: Promise<{ subjectId: string }> }) {
+  const params = React.use(paramsPromise);
   const [date, setDate] = React.useState<Date | undefined>(new Date())
   const subject = subjects.find(s => s.id === params.subjectId);
 
