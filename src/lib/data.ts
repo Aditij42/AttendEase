@@ -6,21 +6,22 @@ export const teachers: Teacher[] = [
     name: 'Dr. Evelyn Reed',
     email: 'e.reed@university.edu',
     experience: 15,
+    gender: 'Female',
   },
 ]
 
 export const students: Student[] = [
   // CE Students
-  { id: 's1', name: 'Liam Johnson', email: 'liam.j@university.edu', branch: 'CE', year: 1, section: 'A' },
-  { id: 's2', name: 'Olivia Smith', email: 'olivia.s@university.edu', branch: 'CE', year: 1, section: 'B' },
-  { id: 's3', name: 'Noah Williams', email: 'noah.w@university.edu', branch: 'CE', year: 2, section: 'A' },
-  { id: 's4', name: 'Emma Brown', email: 'emma.b@university.edu', branch: 'CE', year: 2, section: 'B' },
+  { id: 's1', name: 'Liam Johnson', email: 'liam.j@university.edu', branch: 'CE', year: 1, section: 'A', gender: 'Male' },
+  { id: 's2', name: 'Olivia Smith', email: 'olivia.s@university.edu', branch: 'CE', year: 1, section: 'B', gender: 'Female' },
+  { id: 's3', name: 'Noah Williams', email: 'noah.w@university.edu', branch: 'CE', year: 2, section: 'A', gender: 'Male' },
+  { id: 's4', name: 'Emma Brown', email: 'emma.b@university.edu', branch: 'CE', year: 2, section: 'B', gender: 'Female' },
   // ETC Students
-  { id: 's5', name: 'Oliver Jones', email: 'oliver.j@university.edu', branch: 'ETC', year: 3, section: 'E' },
-  { id: 's6', name: 'Ava Garcia', email: 'ava.g@university.edu', branch: 'ETC', year: 4, section: 'E' },
+  { id: 's5', name: 'Oliver Jones', email: 'oliver.j@university.edu', branch: 'ETC', year: 3, section: 'E', gender: 'Male' },
+  { id: 's6', name: 'Ava Garcia', email: 'ava.g@university.edu', branch: 'ETC', year: 4, section: 'E', gender: 'Female' },
   // ME Students
-  { id: 's7', name: 'Elijah Miller', email: 'elijah.m@university.edu', branch: 'ME', year: 1, section: 'D' },
-  { id: 's8', name: 'Charlotte Davis', email: 'charlotte.d@university.edu', branch: 'ME', year: 2, section: 'D' },
+  { id: 's7', name: 'Elijah Miller', email: 'elijah.m@university.edu', branch: 'ME', year: 1, section: 'D', gender: 'Male' },
+  { id: 's8', name: 'Charlotte Davis', email: 'charlotte.d@university.edu', branch: 'ME', year: 2, section: 'D', gender: 'Female' },
 ];
 
 export const subjects: Subject[] = [

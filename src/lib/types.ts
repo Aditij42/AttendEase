@@ -8,6 +8,7 @@ export type Teacher = {
   name: string;
   email: string;
   experience: number;
+  gender: 'Male' | 'Female' | 'Other';
 }
 
 export type Student = {
@@ -17,6 +18,7 @@ export type Student = {
   branch: 'CE' | 'ETC' | 'ME';
   year: number;
   section: string;
+  gender: 'Male' | 'Female' | 'Other';
 };
 
 export type AttendanceStatus = 'present' | 'absent' | 'unmarked';
