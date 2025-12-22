@@ -7,6 +7,9 @@ export type Student = {
   id: string;
   name: string;
   email: string;
+  branch: 'CE' | 'ETC' | 'ME';
+  year: number;
+  section: string;
 };
 
 export type AttendanceStatus = 'present' | 'absent' | 'unmarked';

@@ -9,15 +9,18 @@ export const teachers = [
 ]
 
 export const students: Student[] = [
-  { id: 's1', name: 'Liam Johnson', email: 'liam.j@university.edu' },
-  { id: 's2', name: 'Olivia Smith', email: 'olivia.s@university.edu' },
-  { id: 's3', name: 'Noah Williams', email: 'noah.w@university.edu' },
-  { id: 's4', name: 'Emma Brown', email: 'emma.b@university.edu' },
-  { id: 's5', name: 'Oliver Jones', email: 'oliver.j@university.edu' },
-  { id: 's6', name: 'Ava Garcia', email: 'ava.g@university.edu' },
-  { id: 's7', name: 'Elijah Miller', email: 'elijah.m@university.edu' },
-  { id: 's8', name: 'Charlotte Davis', email: 'charlotte.d@university.edu' },
-]
+  // CE Students
+  { id: 's1', name: 'Liam Johnson', email: 'liam.j@university.edu', branch: 'CE', year: 1, section: 'A' },
+  { id: 's2', name: 'Olivia Smith', email: 'olivia.s@university.edu', branch: 'CE', year: 1, section: 'B' },
+  { id: 's3', name: 'Noah Williams', email: 'noah.w@university.edu', branch: 'CE', year: 2, section: 'A' },
+  { id: 's4', name: 'Emma Brown', email: 'emma.b@university.edu', branch: 'CE', year: 2, section: 'B' },
+  // ETC Students
+  { id: 's5', name: 'Oliver Jones', email: 'oliver.j@university.edu', branch: 'ETC', year: 3, section: 'E' },
+  { id: 's6', name: 'Ava Garcia', email: 'ava.g@university.edu', branch: 'ETC', year: 4, section: 'E' },
+  // ME Students
+  { id: 's7', name: 'Elijah Miller', email: 'elijah.m@university.edu', branch: 'ME', year: 1, section: 'D' },
+  { id: 's8', name: 'Charlotte Davis', email: 'charlotte.d@university.edu', branch: 'ME', year: 2, section: 'D' },
+];
 
 export const subjects: Subject[] = [
   { id: 'sub1', name: 'Advanced Algorithms' },
