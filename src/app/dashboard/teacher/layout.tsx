@@ -19,7 +19,7 @@ import {
 import Logo from "@/components/logo"
 import { UserNav } from "@/components/user-nav"
 import { teachers } from "@/lib/data"
-import { LayoutDashboard, Users, User } from "lucide-react"
+import { LayoutDashboard, User } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 
 export default function DashboardLayout({
@@ -34,7 +34,6 @@ export default function DashboardLayout({
 
   const navItems = [
     { name: "Dashboard", href: "/dashboard/teacher", icon: LayoutDashboard },
-    { name: "Students", href: "/dashboard/teacher/students", icon: Users },
     { name: "Profile", href: "/dashboard/teacher/profile", icon: User },
   ]
 
@@ -50,7 +49,7 @@ export default function DashboardLayout({
               <SidebarMenuItem key={item.name}>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href) && (pathname === item.href || (item.href !== '/dashboard/teacher' && pathname.startsWith(item.href + '/')) || (item.href === '/dashboard/teacher' && pathname.includes('/subjects')))}
                   tooltip={{ children: item.name }}
                 >
                   <Link href={item.href}>

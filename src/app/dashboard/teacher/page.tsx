@@ -24,9 +24,10 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { subjects, teachers } from "@/lib/data"
+import { subjects, teachers, attendanceRecords } from "@/lib/data"
 import type { Subject } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
+import { Progress } from "@/components/ui/progress"
 
 export default function TeacherDashboard() {
   const teacher = teachers[0]
@@ -59,6 +60,13 @@ export default function TeacherDashboard() {
         description: "Please enter a valid name for the subject.",
       });
     }
+  }
+  
+  const getAttendancePercentage = (subjectId: string) => {
+    const subjectRecords = attendanceRecords.filter(r => r.subjectId === subjectId && r.status !== 'unmarked');
+    if (subjectRecords.length === 0) return 0;
+    const presentCount = subjectRecords.filter(r => r.status === 'present').length;
+    return Math.round((presentCount / subjectRecords.length) * 100);
   }
 
   return (
@@ -104,24 +112,35 @@ export default function TeacherDashboard() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {subjects.map((subject) => (
-          <Card key={subject.id} className="flex flex-col">
-            <CardHeader>
-              <CardTitle>{subject.name}</CardTitle>
-              <CardDescription>Click to manage attendance</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-grow">
-              {/* Could show some stats here in the future */}
-            </CardContent>
-            <CardFooter>
-              <Button asChild className="w-full">
-                <Link href={`/dashboard/teacher/subjects/${subject.id}`}>
-                  Manage Attendance <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
+        {subjects.map((subject) => {
+          const attendancePercentage = getAttendancePercentage(subject.id);
+          return (
+            <Card key={subject.id} className="flex flex-col">
+              <CardHeader>
+                <CardTitle>{subject.name}</CardTitle>
+                <CardDescription>Click to manage attendance</CardDescription>
+              </CardHeader>
+              <CardContent className="flex-grow">
+                 <div className="space-y-2">
+                    <div className="flex justify-between items-baseline">
+                        <p className="text-sm font-medium text-muted-foreground">
+                            Overall Attendance
+                        </p>
+                        <p className="text-lg font-bold">{attendancePercentage}%</p>
+                    </div>
+                    <Progress value={attendancePercentage} />
+                </div>
+              </CardContent>
+              <CardFooter>
+                <Button asChild className="w-full">
+                  <Link href={`/dashboard/teacher/subjects/${subject.id}`}>
+                    Manage Attendance <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </CardFooter>
+            </Card>
+          )
+        })}
          {subjects.length === 0 && (
             <p className="text-muted-foreground col-span-full text-center py-12">
                 No subjects created yet.
