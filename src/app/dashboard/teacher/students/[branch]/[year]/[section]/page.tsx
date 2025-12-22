@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -60,7 +61,9 @@ export default function SectionPage({ params: paramsPromise }: { params: Promise
     s.section.toLowerCase() === params.section.toLowerCase()
   );
 
-  const [students, setStudents] = React.useState<Student[]>(filteredStudents);
+  const [students, setStudents] = React.useState<Student[]>(() => 
+    filteredStudents.sort((a, b) => a.name.localeCompare(b.name))
+  );
   const [newStudentName, setNewStudentName] = React.useState("");
   const [newStudentEmail, setNewStudentEmail] = React.useState("");
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
@@ -79,7 +82,7 @@ export default function SectionPage({ params: paramsPromise }: { params: Promise
         year: parseInt(params.year),
         section: params.section.toUpperCase(),
       };
-      setStudents(prev => [...prev, newStudent]);
+      setStudents(prev => [...prev, newStudent].sort((a, b) => a.name.localeCompare(b.name)));
       // Note: This only adds to the component's state, not the global `data.ts`
       toast({
         title: "Student Added",

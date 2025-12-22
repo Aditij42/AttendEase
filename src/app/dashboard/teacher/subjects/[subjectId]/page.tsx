@@ -101,6 +101,8 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
     });
   };
 
+  const sortedStudents = React.useMemo(() => students.slice().sort((a, b) => a.name.localeCompare(b.name)), [students]);
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -148,7 +150,7 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {students.map((student) => (
+                {sortedStudents.map((student) => (
                   <TableRow key={student.id}>
                     <TableCell className="font-medium flex items-center gap-3">
                        <User className="w-5 h-5 text-muted-foreground" />
