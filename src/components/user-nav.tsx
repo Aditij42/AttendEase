@@ -29,6 +29,7 @@ type UserNavProps = {
 export function UserNav({ role, name, email, gender }: UserNavProps) {
   const avatarId = gender === 'Female' ? 'avatar-female' : 'avatar-male';
   const avatarImage = PlaceHolderImages.find(p => p.id === avatarId)
+  const profileLink = `/dashboard/${role}/profile`;
 
   return (
     <DropdownMenu>
@@ -54,7 +55,7 @@ export function UserNav({ role, name, email, gender }: UserNavProps) {
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-            <Link href="/dashboard/profile">
+            <Link href={profileLink}>
               <User className="mr-2 h-4 w-4" />
               <span>Profile</span>
             </Link>

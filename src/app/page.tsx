@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { GraduationCap, ArrowRight } from 'lucide-react';
+import { GraduationCap, ArrowRight, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Logo from '@/components/logo';
@@ -16,7 +16,7 @@ export default function Home() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-1 gap-8 w-full max-w-xl">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
         <Card className="hover:shadow-xl transition-shadow duration-300">
           <CardHeader className="flex flex-row items-center gap-4 pb-4">
             <div className="bg-primary/10 p-3 rounded-full">
@@ -31,6 +31,25 @@ export default function Home() {
             <Button asChild className="w-full" size="lg">
               <Link href="/login/teacher">
                 Teacher Login
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+         <Card className="hover:shadow-xl transition-shadow duration-300">
+          <CardHeader className="flex flex-row items-center gap-4 pb-4">
+            <div className="bg-primary/10 p-3 rounded-full">
+              <User className="w-6 h-6 text-primary" />
+            </div>
+            <CardTitle className="text-2xl font-headline">For Students</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <CardDescription className="mb-6">
+              Log in to view your attendance records, check your progress, and see subject details.
+            </CardDescription>
+            <Button asChild className="w-full" size="lg">
+              <Link href="/login/student">
+                Student Login
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
