@@ -18,22 +18,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
 import { students as allStudents } from "@/lib/data"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
-import { User, PlusCircle, Trash2 } from "lucide-react"
+import { User, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import type { Student } from "@/lib/types"
 import {
@@ -53,60 +42,29 @@ const branches: Record<string, string> = {
 
 export default function SectionPage({ params: paramsPromise }: { params: Promise<{ branch: string, year: string, section: string }> }) {
   const params = React.use(paramsPromise)
-  const avatarImage = PlaceHolderImages.find(p => p.id === 'avatar-male');
   
-  const filteredStudents = allStudents.filter(s => 
-    s.branch.toLowerCase() === params.branch.toLowerCase() && 
-    s.year === parseInt(params.year) &&
-    s.section.toLowerCase() === params.section.toLowerCase()
-  );
+  const getFilteredStudents = () => {
+    return allStudents.filter(s => 
+      s.branch.toLowerCase() === params.branch.toLowerCase() && 
+      s.year === parseInt(params.year) &&
+      s.section.toLowerCase() === params.section.toLowerCase()
+    ).sort((a, b) => a.name.localeCompare(b.name));
+  }
 
-  const [students, setStudents] = React.useState<Student[]>(() => 
-    [...filteredStudents].sort((a, b) => a.name.localeCompare(b.name))
-  );
-  const [newStudentName, setNewStudentName] = React.useState("");
-  const [newStudentEmail, setNewStudentEmail] = React.useState("");
-  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [students, setStudents] = React.useState<Student[]>(getFilteredStudents);
   const { toast } = useToast();
+
+  React.useEffect(() => {
+    // This effect ensures the student list is up-to-date if the underlying data changes
+    setStudents(getFilteredStudents());
+  }, [allStudents, params]);
 
   const branchCode = params.branch.toLowerCase();
   const branchName = branches[branchCode] || "Unknown Branch";
 
-  const handleAddStudent = () => {
-    if (newStudentName.trim() && newStudentEmail.trim()) {
-      const newStudent: Student = {
-        id: `s${allStudents.length + students.length + 1}`,
-        name: newStudentName,
-        email: newStudentEmail,
-        branch: params.branch.toUpperCase() as 'CE' | 'ETC' | 'ME',
-        year: parseInt(params.year),
-        section: params.section.toUpperCase(),
-        gender: 'Other'
-      };
-      // Mutate the global array
-      allStudents.push(newStudent)
-      setStudents(prev => [...prev, newStudent].sort((a, b) => a.name.localeCompare(b.name)));
-      
-      toast({
-        title: "Student Added",
-        description: `${newStudent.name} has been added to this section.`,
-      });
-      setNewStudentName("");
-      setNewStudentEmail("");
-      setIsDialogOpen(false);
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Invalid Input",
-        description: "Please enter both name and email for the student.",
-      });
-    }
-  };
-
   const handleRemoveStudent = (studentId: string) => {
     const studentToRemove = students.find(s => s.id === studentId);
     
-    // Find and remove from the global array
     const dataIndex = allStudents.findIndex(s => s.id === studentId);
     if(dataIndex > -1) {
         allStudents.splice(dataIndex, 1);
@@ -160,7 +118,7 @@ export default function SectionPage({ params: paramsPromise }: { params: Promise
       <Card>
         <CardHeader>
           <CardTitle>All Students</CardTitle>
-          <CardDescription>A list of all students in this section.</CardDescription>
+          <CardDescription>A list of all students in this section who have registered.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="border rounded-md">
@@ -198,7 +156,7 @@ export default function SectionPage({ params: paramsPromise }: { params: Promise
           </div>
            {students.length === 0 && (
             <div className="text-center text-muted-foreground py-12">
-                No students found in this section.
+                No students have registered in this section yet.
             </div>
            )}
         </CardContent>
