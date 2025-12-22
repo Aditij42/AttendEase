@@ -53,7 +53,7 @@ const branches: Record<string, string> = {
 
 export default function SectionPage({ params: paramsPromise }: { params: Promise<{ branch: string, year: string, section: string }> }) {
   const params = React.use(paramsPromise)
-  const avatarImage = PlaceHolderImages.find(p => p.id === 'student-avatar');
+  const avatarImage = PlaceHolderImages.find(p => p.id === 'student-avatar-1');
   
   const filteredStudents = allStudents.filter(s => 
     s.branch.toLowerCase() === params.branch.toLowerCase() && 

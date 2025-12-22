@@ -26,7 +26,7 @@ type UserNavProps = {
 }
 
 export function UserNav({ role, name, email }: UserNavProps) {
-  const avatarImage = PlaceHolderImages.find(p => p.id === `${role}-avatar`)
+  const avatarImage = PlaceHolderImages.find(p => p.id === `${role}-avatar-1`)
 
   return (
     <DropdownMenu>
