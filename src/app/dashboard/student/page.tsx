@@ -75,8 +75,8 @@ export default function StudentDashboard() {
                          <Card>
                             <AccordionTrigger className="p-6 hover:no-underline">
                                 <div className="w-full">
+                                    <CardDescription>{subject.code}</CardDescription>
                                     <CardTitle>{subject.name}</CardTitle>
-                                    <CardDescription className="text-left mt-1">Your attendance summary for this subject.</CardDescription>
                                      <div className="space-y-2 mt-4">
                                         <div className="flex justify-between items-baseline">
                                             <p className="text-sm font-medium text-muted-foreground">
