@@ -23,7 +23,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { teachers, students } from "@/lib/data"
 import { PlaceHolderImages, type ImagePlaceholder } from "@/lib/placeholder-images"
-import { User, Mail, GraduationCap, Shield, Camera } from "lucide-react"
+import { User, Mail, GraduationCap, Shield, Camera, Trophy } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
@@ -125,6 +125,12 @@ export default function ProfilePage() {
               <Mail className="h-5 w-5 text-muted-foreground" />
               <span className="font-medium text-muted-foreground">{user.email}</span>
             </div>
+             {isTeacher && 'experience' in user && (
+              <div className="flex items-center gap-4">
+                <Trophy className="h-5 w-5 text-muted-foreground" />
+                <span className="font-medium">{user.experience} years of experience</span>
+              </div>
+            )}
             {!isTeacher && 'branch' in user && (
               <>
                  <div className="flex items-center gap-4">

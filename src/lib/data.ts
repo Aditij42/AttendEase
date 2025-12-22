@@ -1,10 +1,11 @@
-import { AttendanceRecord, Enrollment, Student, Subject } from './types'
+import { AttendanceRecord, Enrollment, Student, Subject, Teacher } from './types'
 
-export const teachers = [
+export const teachers: Teacher[] = [
   {
     id: 't1',
     name: 'Dr. Evelyn Reed',
     email: 'e.reed@university.edu',
+    experience: 15,
   },
 ]
 

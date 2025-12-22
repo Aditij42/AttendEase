@@ -3,6 +3,13 @@ export type Subject = {
   name: string;
 };
 
+export type Teacher = {
+  id: string;
+  name: string;
+  email: string;
+  experience: number;
+}
+
 export type Student = {
   id: string;
   name: string;
