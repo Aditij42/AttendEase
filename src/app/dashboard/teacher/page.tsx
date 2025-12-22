@@ -1,3 +1,6 @@
+"use client"
+
+import * as React from "react"
 import Link from "next/link"
 import { PlusCircle, ArrowRight } from "lucide-react"
 
@@ -21,10 +24,38 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { subjects, teachers } from "@/lib/data"
+import { subjects as initialSubjects, teachers } from "@/lib/data"
+import type { Subject } from "@/lib/types"
+import { useToast } from "@/hooks/use-toast"
 
 export default function TeacherDashboard() {
-  const teacher = teachers[0];
+  const teacher = teachers[0]
+  const [subjects, setSubjects] = React.useState<Subject[]>(initialSubjects)
+  const [newSubjectName, setNewSubjectName] = React.useState("")
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false)
+  const { toast } = useToast()
+
+  const handleCreateSubject = () => {
+    if (newSubjectName.trim()) {
+      const newSubject: Subject = {
+        id: `sub${subjects.length + 1}`,
+        name: newSubjectName.trim(),
+      }
+      setSubjects(prev => [...prev, newSubject])
+      toast({
+        title: "Subject Created",
+        description: `"${newSubject.name}" has been added to your subjects.`,
+      });
+      setNewSubjectName("")
+      setIsDialogOpen(false)
+    } else {
+       toast({
+        variant: "destructive",
+        title: "Invalid Name",
+        description: "Please enter a valid name for the subject.",
+      });
+    }
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -33,7 +64,7 @@ export default function TeacherDashboard() {
           <h1 className="text-3xl font-bold font-headline">Welcome, {teacher.name.split(' ')[0]}!</h1>
           <p className="text-muted-foreground">Manage your subjects and mark attendance.</p>
         </div>
-        <Dialog>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-1">
               <PlusCircle className="h-4 w-4" />
@@ -52,11 +83,17 @@ export default function TeacherDashboard() {
                 <Label htmlFor="name" className="text-right">
                   Name
                 </Label>
-                <Input id="name" placeholder="e.g. Quantum Physics" className="col-span-3" />
+                <Input 
+                  id="name" 
+                  placeholder="e.g. Quantum Physics" 
+                  className="col-span-3"
+                  value={newSubjectName}
+                  onChange={(e) => setNewSubjectName(e.target.value)}
+                />
               </div>
             </div>
             <DialogFooter>
-              <Button type="submit">Create Subject</Button>
+              <Button onClick={handleCreateSubject}>Create Subject</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -81,6 +118,11 @@ export default function TeacherDashboard() {
             </CardFooter>
           </Card>
         ))}
+         {subjects.length === 0 && (
+            <p className="text-muted-foreground col-span-full text-center py-12">
+                No subjects created yet.
+            </p>
+        )}
       </div>
     </div>
   )
