@@ -36,11 +36,9 @@ export default function DashboardLayout({
   const navItems = [
     { name: "Dashboard", href: "/dashboard/teacher", icon: LayoutDashboard },
     { name: "Students", href: "/dashboard/teacher/students", icon: Users },
-    { name: "Profile", href: "/dashboard/profile", icon: User },
+    { name: "Profile", href: "/dashboard/teacher/profile", icon: User },
   ]
   
-  const isDashboardActive = pathname === '/dashboard/teacher' || pathname.startsWith('/dashboard/teacher/subjects');
-
   return (
     <SidebarProvider>
       <Sidebar>
@@ -50,12 +48,10 @@ export default function DashboardLayout({
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => {
-              let isActive = false;
-              if (item.href === '/dashboard/teacher') {
-                isActive = isDashboardActive;
-              } else {
-                isActive = pathname.startsWith(item.href);
-              }
+              // Exact match for dashboard, prefix match for others.
+              const isActive = item.href === '/dashboard/teacher'
+                ? pathname === item.href
+                : pathname.startsWith(item.href);
 
               return (
                 <SidebarMenuItem key={item.name}>

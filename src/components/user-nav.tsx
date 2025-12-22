@@ -30,7 +30,7 @@ type UserNavProps = {
 export function UserNav({ role, name, email, gender }: UserNavProps) {
   const avatarId = gender === 'Female' ? 'avatar-female' : 'avatar-male';
   const avatarImage = PlaceHolderImages.find(p => p.id === avatarId)
-  const profileLink = `/dashboard/profile`;
+  const profileLink = `/dashboard/${role}/profile`;
 
   return (
     <DropdownMenu>

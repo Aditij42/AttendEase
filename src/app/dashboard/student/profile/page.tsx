@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -30,20 +31,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { teachers, students } from "@/lib/data"
+import { students } from "@/lib/data"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
-import { User, Mail, Camera, Trophy, PersonStanding, Edit } from "lucide-react"
+import { User, Mail, Camera, PersonStanding, Edit, GraduationCap, Calendar, BarChart } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
-import type { Teacher } from "@/lib/types"
+import type { Student } from "@/lib/types"
 
 export default function ProfilePage() {
-  const role = "teacher"
-  const isTeacher = true
+  const role = "student"
   
   // We use a state to force re-render when user data changes
-  const [user, setUser] = React.useState<Teacher>(() => teachers[0]);
+  const [user, setUser] = React.useState<Student>(() => students[0]);
 
   const initialAvatarId = user.gender === 'Female' ? 'avatar-female' : 'avatar-male';
   const [currentAvatarId, setCurrentAvatarId] = React.useState(initialAvatarId);
@@ -77,15 +77,15 @@ export default function ProfilePage() {
     setEditedUser(prev => ({...prev, [name]: value}));
   }
 
-  const handleSelectChange = (value: 'Male' | 'Female' | 'Other') => {
-    setEditedUser(prev => ({...prev, gender: value}));
+  const handleSelectChange = (name: string, value: string) => {
+    setEditedUser(prev => ({...prev, [name]: value}));
   }
 
-  const handleProfileUpdate = (updatedUser: Teacher) => {
-    const dataIndex = teachers.findIndex(t => t.id === updatedUser.id)
+  const handleProfileUpdate = (updatedUser: Student) => {
+    const dataIndex = students.findIndex(s => s.id === updatedUser.id)
     
     if (dataIndex !== -1) {
-        teachers[dataIndex] = updatedUser as Teacher;
+        students[dataIndex] = updatedUser as Student;
         setUser(updatedUser); // Force re-render with new data
         setCurrentAvatarId(updatedUser.gender === 'Female' ? 'avatar-female' : 'avatar-male');
     }
@@ -177,9 +177,17 @@ export default function ProfilePage() {
                 <PersonStanding className="h-5 w-5 text-muted-foreground" />
                 <span className="font-medium">{user.gender}</span>
             </div>
-             <div className="flex items-center gap-4">
-              <Trophy className="h-5 w-5 text-muted-foreground" />
-              <span className="font-medium">{user.experience} years of experience</span>
+            <div className="flex items-center gap-4">
+              <GraduationCap className="h-5 w-5 text-muted-foreground" />
+              <span className="font-medium">{user.branch}</span>
+            </div>
+            <div className="flex items-center gap-4">
+              <Calendar className="h-5 w-5 text-muted-foreground" />
+              <span className="font-medium">Year {user.year}</span>
+            </div>
+            <div className="flex items-center gap-4">
+              <BarChart className="h-5 w-5 text-muted-foreground" />
+              <span className="font-medium">Section {user.section}</span>
             </div>
           </div>
         </CardContent>
@@ -209,7 +217,7 @@ export default function ProfilePage() {
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="gender" className="text-right">Gender</Label>
-                             <Select onValueChange={handleSelectChange} defaultValue={editedUser.gender}>
+                             <Select onValueChange={(value) => handleSelectChange('gender', value)} defaultValue={editedUser.gender}>
                                 <SelectTrigger className="col-span-3">
                                     <SelectValue placeholder="Select gender" />
                                 </SelectTrigger>
@@ -221,8 +229,35 @@ export default function ProfilePage() {
                             </Select>
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="experience" className="text-right">Experience</Label>
-                            <Input id="experience" name="experience" type="number" value={editedUser.experience} onChange={handleInputChange} className="col-span-3" />
+                            <Label htmlFor="branch" className="text-right">Branch</Label>
+                             <Select onValueChange={(value) => handleSelectChange('branch', value)} defaultValue={editedUser.branch}>
+                                <SelectTrigger className="col-span-3">
+                                    <SelectValue placeholder="Select branch" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="CE">Computer Eng.</SelectItem>
+                                    <SelectItem value="ETC">Electronics & TC</SelectItem>
+                                    <SelectItem value="ME">Mechanical Eng.</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="year" className="text-right">Year</Label>
+                             <Select onValueChange={(value) => handleSelectChange('year', value)} defaultValue={String(editedUser.year)}>
+                                <SelectTrigger className="col-span-3">
+                                    <SelectValue placeholder="Select year" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="1">Year 1</SelectItem>
+                                    <SelectItem value="2">Year 2</SelectItem>
+                                    <SelectItem value="3">Year 3</SelectItem>
+                                    <SelectItem value="4">Year 4</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="section" className="text-right">Section</Label>
+                            <Input id="section" name="section" value={editedUser.section} onChange={handleInputChange} className="col-span-3" />
                         </div>
                     </div>
                     <DialogFooter>
