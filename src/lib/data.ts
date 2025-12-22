@@ -31,9 +31,13 @@ export const subjects: Subject[] = [
   { id: 'sub4', name: 'Machine Learning', code: 'CS401' },
 ]
 
-export const enrollments: Enrollment[] = students.flatMap(student => 
-    subjects.map(subject => ({ studentId: student.id, subjectId: subject.id }))
-);
+// Start with a few enrollments. More can be added via the UI.
+export const enrollments: Enrollment[] = [
+    { studentId: 's1', subjectId: 'sub1' },
+    { studentId: 's1', subjectId: 'sub2' },
+    { studentId: 's3', subjectId: 'sub1' },
+    { studentId: 's4', subjectId: 'sub3' },
+];
 
 const generateAttendanceForStudentSubject = (studentId: string, subjectId: string): AttendanceRecord[] => {
   const records: AttendanceRecord[] = []
@@ -48,6 +52,9 @@ const generateAttendanceForStudentSubject = (studentId: string, subjectId: strin
     const hash = (studentId + subjectId).split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     const isPresent = (hash + i) % 5 !== 0; // ~80% attendance
     
+    // Don't mark attendance for future dates
+    if (date > new Date()) continue;
+
     records.push({
         studentId,
         subjectId,

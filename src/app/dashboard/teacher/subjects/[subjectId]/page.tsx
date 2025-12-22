@@ -24,7 +24,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { subjects, students, attendanceRecords as allRecords } from "@/lib/data"
+import { subjects, students, attendanceRecords as allRecords, enrollments } from "@/lib/data"
 import type { AttendanceStatus, AttendanceRecord } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 
@@ -36,6 +36,15 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
 
   const [attendance, setAttendance] = React.useState<Record<string, AttendanceStatus>>({});
 
+  const enrolledStudents = React.useMemo(() => {
+    return enrollments
+      .filter(e => e.subjectId === params.subjectId)
+      .map(e => students.find(s => s.id === e.studentId))
+      .filter((s): s is NonNullable<typeof s> => s !== undefined)
+      .sort((a,b) => a.name.localeCompare(b.name));
+  }, [params.subjectId]);
+
+
   React.useEffect(() => {
     if (date) {
       const dateString = format(date, "yyyy-MM-dd");
@@ -43,7 +52,7 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
         r => r.subjectId === params.subjectId && r.date === dateString
       );
       
-      const initialAttendance = students.reduce((acc, student) => {
+      const initialAttendance = enrolledStudents.reduce((acc, student) => {
         const record = recordsForDate.find(r => r.studentId === student.id);
         acc[student.id] = record?.status || 'unmarked';
         return acc;
@@ -51,14 +60,14 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
 
       // If no records found for a new subject, initialize with unmarked
       if (recordsForDate.length === 0) {
-        students.forEach(student => {
+        enrolledStudents.forEach(student => {
           initialAttendance[student.id] = 'unmarked';
         });
       }
 
       setAttendance(initialAttendance);
     }
-  }, [date, params.subjectId]);
+  }, [date, params.subjectId, enrolledStudents]);
 
 
   if (!subject) {
@@ -100,8 +109,6 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
       description: `Attendance for ${subject.name} on ${date ? format(date, "PPP") : ''} has been saved.`,
     });
   };
-
-  const sortedStudents = React.useMemo(() => students.slice().sort((a, b) => a.name.localeCompare(b.name)), [students]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -150,41 +157,51 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {sortedStudents.map((student) => (
-                  <TableRow key={student.id}>
-                    <TableCell className="font-medium flex items-center gap-3">
-                       <User className="w-5 h-5 text-muted-foreground" />
-                      {student.name}
-                    </TableCell>
-                    <TableCell className="text-center">
-                       <RadioGroup 
-                         defaultValue={attendance[student.id] || 'unmarked'}
-                         value={attendance[student.id] || 'unmarked'}
-                         onValueChange={(value) => handleAttendanceChange(student.id, value as AttendanceStatus)}
-                         className="flex justify-center gap-8"
-                       >
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="present" id={`present-${student.id}`} className="text-green-600 border-green-600"/>
-                          <Label htmlFor={`present-${student.id}`} className="flex items-center gap-2 cursor-pointer text-green-600">
-                            <Check className="h-4 w-4" /> Present
-                          </Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="absent" id={`absent-${student.id}`} className="text-red-600 border-red-600"/>
-                          <Label htmlFor={`absent-${student.id}`} className="flex items-center gap-2 cursor-pointer text-red-600">
-                            <X className="h-4 w-4" /> Absent
-                          </Label>
-                        </div>
-                      </RadioGroup>
+                {enrolledStudents.length > 0 ? (
+                  enrolledStudents.map((student) => (
+                    <TableRow key={student.id}>
+                      <TableCell className="font-medium flex items-center gap-3">
+                        <User className="w-5 h-5 text-muted-foreground" />
+                        {student.name}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <RadioGroup 
+                          defaultValue={attendance[student.id] || 'unmarked'}
+                          value={attendance[student.id] || 'unmarked'}
+                          onValueChange={(value) => handleAttendanceChange(student.id, value as AttendanceStatus)}
+                          className="flex justify-center gap-8"
+                        >
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="present" id={`present-${student.id}`} className="text-green-600 border-green-600"/>
+                            <Label htmlFor={`present-${student.id}`} className="flex items-center gap-2 cursor-pointer text-green-600">
+                              <Check className="h-4 w-4" /> Present
+                            </Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="absent" id={`absent-${student.id}`} className="text-red-600 border-red-600"/>
+                            <Label htmlFor={`absent-${student.id}`} className="flex items-center gap-2 cursor-pointer text-red-600">
+                              <X className="h-4 w-4" /> Absent
+                            </Label>
+                          </div>
+                        </RadioGroup>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={2} className="h-24 text-center">
+                      No students enrolled in this subject yet.
                     </TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
             </Table>
           </div>
-          <div className="flex justify-end">
-            <Button onClick={handleSave}>Save Attendance</Button>
-          </div>
+          {enrolledStudents.length > 0 && (
+            <div className="flex justify-end">
+              <Button onClick={handleSave}>Save Attendance</Button>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
