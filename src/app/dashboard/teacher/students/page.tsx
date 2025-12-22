@@ -23,7 +23,7 @@ export default function StudentsPage() {
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {branches.map((branch) => (
-          <Link key={branch.code} href={`/dashboard/teacher/students/${branch.code}`}>
+          <Link key={branch.code} href={`/dashboard/teacher/students/${branch.code.toLowerCase()}`}>
             <Card className="hover:shadow-lg transition-shadow">
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>

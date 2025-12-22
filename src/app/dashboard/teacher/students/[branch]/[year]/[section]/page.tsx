@@ -46,14 +46,14 @@ import {
 } from "@/components/ui/breadcrumb"
 
 const branches: Record<string, string> = {
-    CE: "Computer Engineering",
-    ETC: "Electronics & Telecommunication",
-    ME: "Mechanical Engineering",
+    ce: "Computer Engineering",
+    etc: "Electronics & Telecommunication",
+    me: "Mechanical Engineering",
 }
 
 export default function SectionPage({ params: paramsPromise }: { params: Promise<{ branch: string, year: string, section: string }> }) {
   const params = React.use(paramsPromise)
-  const avatarImage = PlaceHolderImages.find(p => p.id === 'student-avatar-1');
+  const avatarImage = PlaceHolderImages.find(p => p.id === 'avatar-male');
   
   const filteredStudents = allStudents.filter(s => 
     s.branch.toLowerCase() === params.branch.toLowerCase() && 
@@ -62,14 +62,14 @@ export default function SectionPage({ params: paramsPromise }: { params: Promise
   );
 
   const [students, setStudents] = React.useState<Student[]>(() => 
-    filteredStudents.sort((a, b) => a.name.localeCompare(b.name))
+    [...filteredStudents].sort((a, b) => a.name.localeCompare(b.name))
   );
   const [newStudentName, setNewStudentName] = React.useState("");
   const [newStudentEmail, setNewStudentEmail] = React.useState("");
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const { toast } = useToast();
 
-  const branchCode = params.branch.toUpperCase();
+  const branchCode = params.branch.toLowerCase();
   const branchName = branches[branchCode] || "Unknown Branch";
 
   const handleAddStudent = () => {
@@ -81,9 +81,12 @@ export default function SectionPage({ params: paramsPromise }: { params: Promise
         branch: params.branch.toUpperCase() as 'CE' | 'ETC' | 'ME',
         year: parseInt(params.year),
         section: params.section.toUpperCase(),
+        gender: 'Other'
       };
+      // Mutate the global array
+      allStudents.push(newStudent)
       setStudents(prev => [...prev, newStudent].sort((a, b) => a.name.localeCompare(b.name)));
-      // Note: This only adds to the component's state, not the global `data.ts`
+      
       toast({
         title: "Student Added",
         description: `${newStudent.name} has been added to this section.`,
@@ -102,8 +105,15 @@ export default function SectionPage({ params: paramsPromise }: { params: Promise
 
   const handleRemoveStudent = (studentId: string) => {
     const studentToRemove = students.find(s => s.id === studentId);
+    
+    // Find and remove from the global array
+    const dataIndex = allStudents.findIndex(s => s.id === studentId);
+    if(dataIndex > -1) {
+        allStudents.splice(dataIndex, 1);
+    }
+
     setStudents(prev => prev.filter(s => s.id !== studentId));
-     // Note: This only removes from the component's state, not the global `data.ts`
+     
     if (studentToRemove) {
       toast({
         title: "Student Removed",
@@ -215,7 +225,7 @@ export default function SectionPage({ params: paramsPromise }: { params: Promise
                   <TableRow key={student.id}>
                     <TableCell className="font-medium flex items-center gap-3">
                       <Avatar className="h-9 w-9">
-                        {avatarImage && <AvatarImage src={avatarImage.imageUrl} alt={student.name} />}
+                        <AvatarImage src={PlaceHolderImages.find(p => p.id === (student.gender === 'Female' ? 'avatar-female' : 'avatar-male'))?.imageUrl} alt={student.name} />
                         <AvatarFallback>
                           <User />
                         </AvatarFallback>
