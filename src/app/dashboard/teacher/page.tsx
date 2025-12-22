@@ -1,8 +1,9 @@
+
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
-import { PlusCircle, ArrowRight } from "lucide-react"
+import { PlusCircle, ArrowRight, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -22,38 +23,50 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { subjects, teachers, attendanceRecords } from "@/lib/data"
+import { subjects, teachers, attendanceRecords, enrollments } from "@/lib/data"
 import type { Subject } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { Progress } from "@/components/ui/progress"
 
 export default function TeacherDashboard() {
   const teacher = teachers[0]
-  // Use a state to trigger re-render, but the source of truth is now the imported array
-  const [subjectCount, setSubjectCount] = React.useState(subjects.length)
+  // We manage the subjects in a state to allow for dynamic updates (add/remove)
+  const [currentSubjects, setCurrentSubjects] = React.useState<Subject[]>(subjects);
   const [newSubjectName, setNewSubjectName] = React.useState("")
-  const [isDialogOpen, setIsDialogOpen] = React.useState(false)
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false)
+  const [subjectToDelete, setSubjectToDelete] = React.useState<Subject | null>(null);
   const { toast } = useToast()
 
   const handleCreateSubject = () => {
     if (newSubjectName.trim()) {
       const newSubject: Subject = {
-        id: `sub${subjects.length + 1}`,
+        id: `sub${subjects.length + 1 + Math.random()}`, // Make ID more unique
         name: newSubjectName.trim(),
         code: `CS${Math.floor(Math.random() * 300) + 100}`
       }
-      // Directly mutate the imported array
+      // Directly mutate the imported array for now
       subjects.push(newSubject)
-      setSubjectCount(subjects.length) // Trigger re-render
+      setCurrentSubjects([...subjects])
 
       toast({
         title: "Subject Created",
         description: `"${newSubject.name}" has been added to your subjects.`,
       });
       setNewSubjectName("")
-      setIsDialogOpen(false)
+      setIsCreateDialogOpen(false)
     } else {
        toast({
         variant: "destructive",
@@ -62,6 +75,42 @@ export default function TeacherDashboard() {
       });
     }
   }
+
+  const handleRemoveSubject = (subjectId: string) => {
+    const subjectName = subjects.find(s => s.id === subjectId)?.name || 'The subject';
+
+    // Filter out the subject
+    const subjectIndex = subjects.findIndex(s => s.id === subjectId);
+    if (subjectIndex > -1) {
+        subjects.splice(subjectIndex, 1);
+    }
+    
+    // Filter out related enrollments
+    const enrollmentsToRemove = enrollments.filter(e => e.subjectId === subjectId);
+    enrollmentsToRemove.forEach(e_rem => {
+        const enrollmentIndex = enrollments.findIndex(e => e.studentId === e_rem.studentId && e.subjectId === e_rem.subjectId);
+        if(enrollmentIndex > -1) {
+            enrollments.splice(enrollmentIndex, 1);
+        }
+    })
+
+    // Filter out related attendance records
+     const recordsToRemove = attendanceRecords.filter(r => r.subjectId === subjectId);
+     recordsToRemove.forEach(r_rem => {
+        const recordIndex = attendanceRecords.findIndex(r => r.studentId === r_rem.studentId && r.subjectId === r_rem.subjectId && r.date === r_rem.date);
+        if(recordIndex > -1) {
+            attendanceRecords.splice(recordIndex, 1);
+        }
+    });
+
+    setCurrentSubjects([...subjects])
+
+    toast({
+        title: "Subject Removed",
+        description: `${subjectName} and all its data have been removed.`,
+    });
+    setSubjectToDelete(null);
+  };
   
   const getAttendancePercentage = (subjectId: string) => {
     const subjectRecords = attendanceRecords.filter(r => r.subjectId === subjectId && r.status !== 'unmarked');
@@ -77,7 +126,7 @@ export default function TeacherDashboard() {
           <h1 className="text-3xl font-bold font-headline">Welcome, {teacher.name.split(' ')[0]}!</h1>
           <p className="text-muted-foreground">Manage your subjects and mark attendance.</p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-1">
               <PlusCircle className="h-4 w-4" />
@@ -106,6 +155,7 @@ export default function TeacherDashboard() {
               </div>
             </div>
             <DialogFooter>
+               <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>Cancel</Button>
               <Button onClick={handleCreateSubject}>Create Subject</Button>
             </DialogFooter>
           </DialogContent>
@@ -113,13 +163,21 @@ export default function TeacherDashboard() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {subjects.map((subject) => {
+        {currentSubjects.map((subject) => {
           const attendancePercentage = getAttendancePercentage(subject.id);
           return (
             <Card key={subject.id} className="flex flex-col">
               <CardHeader>
-                <CardDescription>{subject.code}</CardDescription>
-                <CardTitle>{subject.name}</CardTitle>
+                <div className="flex items-start justify-between">
+                    <div>
+                        <CardDescription>{subject.code}</CardDescription>
+                        <CardTitle>{subject.name}</CardTitle>
+                    </div>
+                    <Button variant="ghost" size="icon" onClick={() => setSubjectToDelete(subject)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                        <span className="sr-only">Remove Subject</span>
+                    </Button>
+                </div>
               </CardHeader>
               <CardContent className="flex-grow">
                  <div className="space-y-2">
@@ -142,12 +200,31 @@ export default function TeacherDashboard() {
             </Card>
           )
         })}
-         {subjects.length === 0 && (
+         {currentSubjects.length === 0 && (
             <p className="text-muted-foreground col-span-full text-center py-12">
                 No subjects created yet.
             </p>
         )}
       </div>
+
+      <AlertDialog open={!!subjectToDelete} onOpenChange={() => setSubjectToDelete(null)}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete the 
+                    <span className="font-semibold"> {subjectToDelete?.name} </span> 
+                    subject and all associated attendance and enrollment data.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setSubjectToDelete(null)}>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={() => subjectToDelete && handleRemoveSubject(subjectToDelete.id)}>
+                    Continue
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
