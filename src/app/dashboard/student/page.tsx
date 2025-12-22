@@ -37,7 +37,8 @@ import { useToast } from "@/hooks/use-toast"
 import { PlusCircle } from "lucide-react"
 
 export default function StudentDashboard() {
-  const [student, setStudent] = React.useState<Student>(students[0])
+  const [student, setStudent] = React.useState<Student | null>(null);
+  const [loading, setLoading] = React.useState(true);
   const { toast } = useToast()
   
   React.useEffect(() => {
@@ -47,28 +48,39 @@ export default function StudentDashboard() {
         const parsedUser = JSON.parse(savedUser);
         if (parsedUser && parsedUser.id.startsWith('s')) {
           setStudent(parsedUser);
+        } else {
+          setStudent(students[0]);
         }
+      } else {
+        setStudent(students[0]);
       }
     } catch (error) {
       console.error("Failed to parse user from localStorage", error)
+      setStudent(students[0]);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
-  const [studentEnrollments, setStudentEnrollments] = React.useState(() => enrollments.filter(e => e.studentId === student.id));
+  const studentEnrollments = React.useMemo(() => {
+    if (!student) return [];
+    return enrollments.filter(e => e.studentId === student.id);
+  }, [student]);
 
   const [isJoinDialogOpen, setIsJoinDialogOpen] = React.useState(false);
   const [subjectCode, setSubjectCode] = React.useState("");
+  
 
-  React.useEffect(() => {
-    setStudentEnrollments(enrollments.filter(e => e.studentId === student.id));
-  }, [student.id]);
-
-  const studentSubjects = studentEnrollments
-    .map(e => subjects.find(s => s.id === e.subjectId))
-    .filter((s): s is NonNullable<typeof s> => s !== undefined)
-    .sort((a,b) => a.name.localeCompare(b.name));
+  const studentSubjects = React.useMemo(() => {
+    if (!student) return [];
+    return studentEnrollments
+      .map(e => subjects.find(s => s.id === e.subjectId))
+      .filter((s): s is NonNullable<typeof s> => s !== undefined)
+      .sort((a,b) => a.name.localeCompare(b.name));
+  }, [student, studentEnrollments]);
 
   const getAttendancePercentage = (subjectId: string) => {
+    if (!student) return 0;
     const subjectRecords = attendanceRecords.filter(r => r.studentId === student.id && r.subjectId === subjectId && r.status !== 'unmarked');
     if (subjectRecords.length === 0) return 0;
     const presentCount = subjectRecords.filter(r => r.status === 'present').length;
@@ -76,6 +88,7 @@ export default function StudentDashboard() {
   }
 
   const getDailyAttendance = (subjectId: string) => {
+    if (!student) return [];
     const today = new Date();
     const days = Array.from({ length: 30 }).map((_, i) => subDays(today, 29 - i));
     
@@ -95,6 +108,7 @@ export default function StudentDashboard() {
   }
 
   const handleJoinSubject = () => {
+    if (!student) return;
     const code = subjectCode.trim().toUpperCase();
     if (!code) {
       toast({ variant: "destructive", title: "Invalid Code", description: "Subject code cannot be empty." });
@@ -116,12 +130,27 @@ export default function StudentDashboard() {
 
     const newEnrollment = { studentId: student.id, subjectId: subjectToJoin.id };
     enrollments.push(newEnrollment); // Mutate global data
-    setStudentEnrollments(prev => [...prev, newEnrollment]);
-
+    
+    // We need to trigger a re-render by updating state. 
+    // A better solution in a real app would be a state management library.
+    // For now, we can create a new array from the modified enrollments.
+    const updatedEnrollments = [...enrollments];
+    
     toast({ title: "Successfully Enrolled", description: `You have joined ${subjectToJoin.name}.` });
     setSubjectCode("");
     setIsJoinDialogOpen(false);
+    
+    // Force a re-render to show the new subject
+    setStudent(prev => prev ? {...prev} : null); 
   };
+  
+  if (loading) {
+    return <div className="flex items-center justify-center h-full"><p>Loading dashboard...</p></div>;
+  }
+
+  if (!student) {
+     return <div className="flex items-center justify-center h-full"><p>Could not load student data.</p></div>;
+  }
 
 
   return (

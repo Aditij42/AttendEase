@@ -32,7 +32,8 @@ export default function DashboardLayout({
   const pathname = usePathname()
   const role = "student"
   
-  const [user, setUser] = React.useState<Student>(students[0]);
+  const [user, setUser] = React.useState<Student | null>(null);
+  const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
     try {
@@ -41,10 +42,17 @@ export default function DashboardLayout({
         const parsedUser = JSON.parse(savedUser);
         if (parsedUser && parsedUser.id.startsWith('s')) { // Simple check for student
           setUser(parsedUser);
+        } else {
+          setUser(students[0]);
         }
+      } else {
+         setUser(students[0]);
       }
     } catch (error) {
       console.error("Failed to parse user from localStorage", error)
+      setUser(students[0]);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -53,6 +61,14 @@ export default function DashboardLayout({
     { name: "Dashboard", href: "/dashboard/student", icon: LayoutDashboard },
     { name: "Profile", href: "/dashboard/student/profile", icon: User },
   ]
+  
+  if (loading || !user) {
+    return (
+       <div className="flex min-h-screen items-center justify-center bg-background">
+          <p>Loading...</p>
+       </div>
+    )
+  }
 
   return (
     <SidebarProvider>
