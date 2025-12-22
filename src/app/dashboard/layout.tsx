@@ -61,7 +61,7 @@ export default function DashboardLayout({
                   isActive={pathname === item.href}
                   tooltip={{ children: item.name }}
                 >
-                  <Link href="#">
+                  <Link href={item.href}>
                     <item.icon />
                     <span>{item.name}</span>
                   </Link>
