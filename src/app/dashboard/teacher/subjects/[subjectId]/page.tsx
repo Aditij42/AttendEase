@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -24,7 +25,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { subjects, students, attendanceRecords as allRecords } from "@/lib/data"
-import type { AttendanceStatus } from "@/lib/types"
+import type { AttendanceStatus, AttendanceRecord } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 
 export default function AttendancePage({ params: paramsPromise }: { params: Promise<{ subjectId: string }> }) {
@@ -69,9 +70,31 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
   }
 
   const handleSave = () => {
-    // Here you would typically save the attendance data to your backend.
-    // For this example, we'll just show a toast notification.
-    console.log("Saving attendance:", attendance);
+    if (!date) return;
+    const dateString = format(date, "yyyy-MM-dd");
+
+    Object.entries(attendance).forEach(([studentId, status]) => {
+        if (status !== 'unmarked') {
+            const recordIndex = allRecords.findIndex(
+                r => r.studentId === studentId && r.subjectId === params.subjectId && r.date === dateString
+            );
+
+            if (recordIndex !== -1) {
+                // Update existing record
+                allRecords[recordIndex].status = status;
+            } else {
+                // Create new record
+                const newRecord: AttendanceRecord = {
+                    studentId,
+                    subjectId: params.subjectId,
+                    date: dateString,
+                    status,
+                };
+                allRecords.push(newRecord);
+            }
+        }
+    });
+    
     toast({
       title: "Attendance Saved",
       description: `Attendance for ${subject.name} on ${date ? format(date, "PPP") : ''} has been saved.`,
