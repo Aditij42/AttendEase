@@ -60,6 +60,12 @@ export default function StudentLoginPage() {
             <Button type="submit" className="w-full">
               Login
             </Button>
+             <div className="mt-4 text-center text-sm">
+              New here?{" "}
+              <Link href="/register/student" className="underline">
+                Create an account
+              </Link>
+            </div>
           </form>
         </CardContent>
       </Card>
