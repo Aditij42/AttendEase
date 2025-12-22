@@ -158,57 +158,9 @@ export default function SectionPage({ params: paramsPromise }: { params: Promise
         </p>
       </div>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>All Students</CardTitle>
-            <CardDescription>A list of all students in this section.</CardDescription>
-          </div>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="gap-1">
-                <PlusCircle className="h-4 w-4" />
-                Add Student
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Add a New Student</DialogTitle>
-                <DialogDescription>
-                  Enter the details for the new student below. They will be added to this section.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="name" className="text-right">
-                    Name
-                  </Label>
-                  <Input 
-                    id="name" 
-                    placeholder="e.g. Jane Doe" 
-                    className="col-span-3"
-                    value={newStudentName}
-                    onChange={(e) => setNewStudentName(e.target.value)}
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="email" className="text-right">
-                    Email
-                  </Label>
-                  <Input 
-                    id="email" 
-                    type="email"
-                    placeholder="e.g. jane.d@university.edu" 
-                    className="col-span-3"
-                    value={newStudentEmail}
-                    onChange={(e) => setNewStudentEmail(e.target.value)}
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button onClick={handleAddStudent}>Add Student</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+        <CardHeader>
+          <CardTitle>All Students</CardTitle>
+          <CardDescription>A list of all students in this section.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="border rounded-md">
