@@ -1,4 +1,7 @@
+"use client"
+
 import Link from "next/link";
+import * as React from "react";
 import {
   Card,
   CardDescription,
@@ -22,7 +25,8 @@ const branches: Record<string, string> = {
     ME: "Mechanical Engineering",
 }
 
-export default function BranchPage({ params }: { params: { branch: string } }) {
+export default function BranchPage({ params: paramsPromise }: { params: Promise<{ branch: string }> }) {
+  const params = React.use(paramsPromise)
   const branchName = branches[params.branch.toUpperCase()] || "Unknown Branch";
   const years = [1, 2, 3, 4];
 

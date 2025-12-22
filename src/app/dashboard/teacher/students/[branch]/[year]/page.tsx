@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import * as React from "react";
 import {
   Card,
   CardHeader,
@@ -26,7 +29,8 @@ const sections: Record<string, string[]> = {
     ME: ["D"]
 }
 
-export default function YearPage({ params }: { params: { branch: string, year: string } }) {
+export default function YearPage({ params: paramsPromise }: { params: Promise<{ branch: string, year: string }> }) {
+  const params = React.use(paramsPromise);
   const branchCode = params.branch.toUpperCase();
   const branchName = branches[branchCode] || "Unknown Branch";
   const branchSections = sections[branchCode] || [];
@@ -58,7 +62,7 @@ export default function YearPage({ params }: { params: { branch: string, year: s
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {branchSections.map((section) => (
-          <Link key={section} href={`/dashboard/teacher/students/${params.branch}/${params.year}/${section}`}>
+          <Link key={section} href={`/dashboard/teacher/students/${params.branch}/${params.year}/${section.toLowerCase()}`}>
             <Card className="hover:shadow-lg transition-shadow">
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
