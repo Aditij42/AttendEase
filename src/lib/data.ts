@@ -1,0 +1,59 @@
+import { AttendanceRecord, Enrollment, Student, Subject } from './types'
+
+export const teachers = [
+  {
+    id: 't1',
+    name: 'Dr. Evelyn Reed',
+    email: 'e.reed@university.edu',
+  },
+]
+
+export const students: Student[] = [
+  { id: 's1', name: 'Liam Johnson', email: 'liam.j@university.edu' },
+  { id: 's2', name: 'Olivia Smith', email: 'olivia.s@university.edu' },
+  { id: 's3', name: 'Noah Williams', email: 'noah.w@university.edu' },
+  { id: 's4', name: 'Emma Brown', email: 'emma.b@university.edu' },
+  { id: 's5', name: 'Oliver Jones', email: 'oliver.j@university.edu' },
+  { id: 's6', name: 'Ava Garcia', email: 'ava.g@university.edu' },
+  { id: 's7', name: 'Elijah Miller', email: 'elijah.m@university.edu' },
+  { id: 's8', name: 'Charlotte Davis', email: 'charlotte.d@university.edu' },
+]
+
+export const subjects: Subject[] = [
+  { id: 'sub1', name: 'Advanced Algorithms' },
+  { id: 'sub2', name: 'Modern Web Development' },
+  { id: 'sub3', name: 'Database Systems' },
+  { id: 'sub4', name: 'Machine Learning' },
+]
+
+export const enrollments: Enrollment[] = students.flatMap(student => 
+    subjects.map(subject => ({ studentId: student.id, subjectId: subject.id }))
+);
+
+const generateAttendanceForStudentSubject = (studentId: string, subjectId: string): AttendanceRecord[] => {
+  const records: AttendanceRecord[] = []
+  const today = new Date()
+  const totalDays = 30; // a month of classes
+  for (let i = 0; i < totalDays; i++) {
+    const date = new Date()
+    date.setDate(today.getDate() - (totalDays - i));
+    const dateString = date.toISOString().split('T')[0];
+
+    // Make attendance somewhat random but consistent for each student/subject
+    const hash = (studentId + subjectId).split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const isPresent = (hash + i) % 5 !== 0; // ~80% attendance
+    
+    records.push({
+        studentId,
+        subjectId,
+        date: dateString,
+        status: isPresent ? 'present' : 'absent'
+    })
+  }
+  return records
+}
+
+
+export const attendanceRecords: AttendanceRecord[] = enrollments.flatMap(enrollment => 
+    generateAttendanceForStudentSubject(enrollment.studentId, enrollment.subjectId)
+);

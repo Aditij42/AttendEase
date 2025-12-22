@@ -1,0 +1,90 @@
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+  SidebarTrigger,
+  SidebarInset,
+} from "@/components/ui/sidebar"
+import Logo from "@/components/logo"
+import { UserNav } from "@/components/user-nav"
+import { teachers, students } from "@/lib/data"
+import { LayoutDashboard, BookOpen, Users, BarChart3 } from "lucide-react"
+import { ThemeToggle } from "@/components/theme-toggle"
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  const pathname = usePathname()
+  const isTeacher = pathname.startsWith("/dashboard/teacher")
+  const role = isTeacher ? "teacher" : "student"
+  
+  const user = isTeacher ? teachers[0] : students[0]
+
+  const teacherNav = [
+    { name: "Dashboard", href: "/dashboard/teacher", icon: LayoutDashboard },
+    { name: "Subjects", href: "/dashboard/teacher/subjects", icon: BookOpen },
+    { name: "Students", href: "/dashboard/teacher/students", icon: Users },
+  ]
+
+  const studentNav = [
+    { name: "Dashboard", href: "/dashboard/student", icon: LayoutDashboard },
+    { name: "Attendance", href: "/dashboard/student/attendance", icon: BarChart3 },
+  ]
+
+  const navItems = isTeacher ? teacherNav : studentNav;
+
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <Logo />
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            {navItems.map((item) => (
+              <SidebarMenuItem key={item.name}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={{ children: item.name }}
+                >
+                  <Link href="#">
+                    <item.icon />
+                    <span>{item.name}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter className="flex items-center justify-center group-data-[collapsible=icon]:hidden">
+          <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} AttendEase</p>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
+          <SidebarTrigger className="md:hidden" />
+          <div className="w-full flex-1">
+            {/* Can add breadcrumbs or search here */}
+          </div>
+          <ThemeToggle />
+          <UserNav role={role} name={user.name} email={user.email} />
+        </header>
+        <main className="flex-1 p-4 lg:p-6">{children}</main>
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
