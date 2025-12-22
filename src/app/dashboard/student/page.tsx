@@ -19,7 +19,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { students, subjects, attendanceRecords, enrollments } from "@/lib/data"
-import { format, subDays } from "date-fns"
+import { format, subDays, getDay } from "date-fns"
 
 export default function StudentDashboard() {
   const student = students[0]
@@ -92,15 +92,24 @@ export default function StudentDashboard() {
                                <div className="px-6 pb-6">
                                  <h4 className="font-semibold mb-2 text-sm">Daily Attendance (Last 30 Days)</h4>
                                  <div className="grid grid-cols-5 md:grid-cols-10 gap-2">
-                                     {dailyAttendance.map(record => (
-                                         <div key={record.date.toISOString()} className="flex flex-col items-center">
-                                             <div className="text-xs text-muted-foreground">{format(record.date, 'dd')}</div>
-                                             <div className="text-xs text-muted-foreground mb-1">{format(record.date, 'EEE')}</div>
-                                              <Badge variant={record.status === 'present' ? 'default' : record.status === 'absent' ? 'destructive' : 'secondary'} className={cn("w-full justify-center h-6", record.status === 'present' ? 'bg-green-500' : '')}>
-                                                {record.status === 'present' ? 'P' : record.status === 'absent' ? 'A' : '-'}
-                                              </Badge>
-                                         </div>
-                                     ))}
+                                     {dailyAttendance.map(record => {
+                                         const isSunday = getDay(record.date) === 0;
+                                         return (
+                                             <div key={record.date.toISOString()} className="flex flex-col items-center">
+                                                 <div className="text-xs text-muted-foreground">{format(record.date, 'dd')}</div>
+                                                 <div className={cn("text-xs text-muted-foreground mb-1", isSunday && "text-primary/80 font-semibold")}>{format(record.date, 'EEE')}</div>
+                                                  <Badge 
+                                                    variant={isSunday ? 'outline' : (record.status === 'present' ? 'default' : record.status === 'absent' ? 'destructive' : 'secondary')} 
+                                                    className={cn("w-full justify-center h-6", 
+                                                        !isSunday && record.status === 'present' ? 'bg-green-500' : '',
+                                                        isSunday && 'border-primary/30 text-primary/80'
+                                                    )}
+                                                  >
+                                                    {isSunday ? 'H' : (record.status === 'present' ? 'P' : record.status === 'absent' ? 'A' : '-')}
+                                                  </Badge>
+                                             </div>
+                                         )
+                                     })}
                                  </div>
                                </div>
                             </AccordionContent>
