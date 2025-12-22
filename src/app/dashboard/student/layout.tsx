@@ -50,7 +50,7 @@ export default function DashboardLayout({
               <SidebarMenuItem key={item.name}>
                 <SidebarMenuButton
                   asChild
-                  isActive={item.href === '/dashboard/student' ? pathname === item.href : pathname.startsWith(item.href)}
+                  isActive={pathname === item.href}
                   tooltip={{ children: item.name }}
                 >
                   <Link href={item.href}>

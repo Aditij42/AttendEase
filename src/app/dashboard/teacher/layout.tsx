@@ -38,6 +38,8 @@ export default function DashboardLayout({
     { name: "Students", href: "/dashboard/teacher/students", icon: Users },
     { name: "Profile", href: "/dashboard/profile", icon: User },
   ]
+  
+  const isDashboardActive = pathname === '/dashboard/teacher' || pathname.startsWith('/dashboard/teacher/subjects');
 
   return (
     <SidebarProvider>
@@ -47,20 +49,29 @@ export default function DashboardLayout({
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            {navItems.map((item) => (
-              <SidebarMenuItem key={item.name}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname.startsWith(item.href) && (pathname === item.href || (item.href !== '/dashboard/teacher' && pathname.startsWith(item.href + '/')) || (item.href === '/dashboard/teacher' && (pathname.includes('/subjects') || pathname.includes('/students'))))}
-                  tooltip={{ children: item.name }}
-                >
-                  <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.name}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
+            {navItems.map((item) => {
+              let isActive = false;
+              if (item.href === '/dashboard/teacher') {
+                isActive = isDashboardActive;
+              } else {
+                isActive = pathname.startsWith(item.href);
+              }
+
+              return (
+                <SidebarMenuItem key={item.name}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={isActive}
+                    tooltip={{ children: item.name }}
+                  >
+                    <Link href={item.href}>
+                      <item.icon />
+                      <span>{item.name}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )
+            })}
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="flex items-center justify-center group-data-[collapsible=icon]:hidden">
