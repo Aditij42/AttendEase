@@ -19,7 +19,7 @@ import {
 import Logo from "@/components/logo"
 import { UserNav } from "@/components/user-nav"
 import { teachers, students } from "@/lib/data"
-import { LayoutDashboard, BookOpen, Users, BarChart3 } from "lucide-react"
+import { LayoutDashboard, Users, User, BarChart3 } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 
 export default function DashboardLayout({
@@ -36,11 +36,13 @@ export default function DashboardLayout({
   const teacherNav = [
     { name: "Dashboard", href: "/dashboard/teacher", icon: LayoutDashboard },
     { name: "Students", href: "/dashboard/teacher/students", icon: Users },
+    { name: "Profile", href: "/dashboard/profile", icon: User },
   ]
 
   const studentNav = [
     { name: "Dashboard", href: "/dashboard/student", icon: LayoutDashboard },
     { name: "Attendance", href: "/dashboard/student/attendance", icon: BarChart3 },
+    { name: "Profile", href: "/dashboard/profile", icon: User },
   ]
 
   const navItems = isTeacher ? teacherNav : studentNav;
