@@ -47,6 +47,14 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
         acc[student.id] = record?.status || 'unmarked';
         return acc;
       }, {} as Record<string, AttendanceStatus>);
+
+      // If no records found for a new subject, initialize with unmarked
+      if (recordsForDate.length === 0) {
+        students.forEach(student => {
+          initialAttendance[student.id] = 'unmarked';
+        });
+      }
+
       setAttendance(initialAttendance);
     }
   }, [date, params.subjectId]);
