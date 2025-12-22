@@ -30,7 +30,9 @@ import { useToast } from "@/hooks/use-toast"
 
 export default function ProfilePage() {
   const pathname = usePathname()
-  const isTeacher = pathname.startsWith("/dashboard/teacher")
+  
+  // This logic now correctly identifies the role even on the profile page.
+  const isTeacher = !pathname.startsWith("/dashboard/student")
   const role = isTeacher ? "teacher" : "student"
   const user = isTeacher ? teachers[0] : students[0]
 

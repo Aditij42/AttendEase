@@ -19,7 +19,7 @@ import {
 import Logo from "@/components/logo"
 import { UserNav } from "@/components/user-nav"
 import { teachers, students } from "@/lib/data"
-import { LayoutDashboard, Users, User, BarChart3 } from "lucide-react"
+import { LayoutDashboard, Users, User } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 
 export default function DashboardLayout({
@@ -28,7 +28,10 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   const pathname = usePathname()
-  const isTeacher = pathname.startsWith("/dashboard/teacher")
+  
+  // This logic is now more robust. It assumes if not a student path, it's a teacher.
+  // This is safe since we removed the student dashboard.
+  const isTeacher = !pathname.startsWith("/dashboard/student")
   const role = isTeacher ? "teacher" : "student"
   
   const user = isTeacher ? teachers[0] : students[0]
@@ -40,6 +43,7 @@ export default function DashboardLayout({
   ]
 
   const studentNav = [
+    // Student nav is kept for logic but is currently unused
     { name: "Dashboard", href: "/dashboard/student", icon: LayoutDashboard },
     { name: "Profile", href: "/dashboard/profile", icon: User },
   ]
