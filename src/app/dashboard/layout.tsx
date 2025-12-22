@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/sidebar"
 import Logo from "@/components/logo"
 import { UserNav } from "@/components/user-nav"
-import { teachers, students } from "@/lib/data"
+import { teachers } from "@/lib/data"
 import { LayoutDashboard, Users, User } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 
@@ -29,26 +29,14 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname()
   
-  // This logic is now more robust. It assumes if not a student path, it's a teacher.
-  // This is safe since we removed the student dashboard.
-  const isTeacher = !pathname.startsWith("/dashboard/student")
-  const role = isTeacher ? "teacher" : "student"
-  
-  const user = isTeacher ? teachers[0] : students[0]
+  const role = "teacher"
+  const user = teachers[0]
 
-  const teacherNav = [
+  const navItems = [
     { name: "Dashboard", href: "/dashboard/teacher", icon: LayoutDashboard },
     { name: "Students", href: "/dashboard/teacher/students", icon: Users },
     { name: "Profile", href: "/dashboard/profile", icon: User },
   ]
-
-  const studentNav = [
-    // Student nav is kept for logic but is currently unused
-    { name: "Dashboard", href: "/dashboard/student", icon: LayoutDashboard },
-    { name: "Profile", href: "/dashboard/profile", icon: User },
-  ]
-
-  const navItems = isTeacher ? teacherNav : studentNav;
 
   return (
     <SidebarProvider>

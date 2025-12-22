@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import Image from "next/image"
-import { usePathname } from "next/navigation"
 import {
   Card,
   CardContent,
@@ -33,20 +32,18 @@ import {
 } from "@/components/ui/select"
 import { teachers, students } from "@/lib/data"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
-import { User, Mail, GraduationCap, Shield, Camera, Trophy, PersonStanding, Edit } from "lucide-react"
+import { User, Mail, Camera, Trophy, PersonStanding, Edit } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { useToast } from "@/hooks/use-toast"
-import type { Teacher, Student } from "@/lib/types"
+import type { Teacher } from "@/lib/types"
 
 export default function ProfilePage() {
-  const pathname = usePathname()
-  
-  const isTeacher = !pathname.startsWith("/dashboard/student")
-  const role = isTeacher ? "teacher" : "student"
+  const role = "teacher"
+  const isTeacher = true
   
   // We use a state to force re-render when user data changes
-  const [user, setUser] = React.useState<Teacher | Student>(() => isTeacher ? teachers[0] : students[0]);
+  const [user, setUser] = React.useState<Teacher>(() => teachers[0]);
 
   const initialAvatarId = user.gender === 'Female' ? 'avatar-female' : 'avatar-male';
   const [currentAvatarId, setCurrentAvatarId] = React.useState(initialAvatarId);
@@ -84,17 +81,11 @@ export default function ProfilePage() {
     setEditedUser(prev => ({...prev, gender: value}));
   }
 
-  const handleProfileUpdate = (updatedUser: Teacher | Student) => {
-    const dataIndex = isTeacher 
-      ? teachers.findIndex(t => t.id === updatedUser.id)
-      : students.findIndex(s => s.id === updatedUser.id);
+  const handleProfileUpdate = (updatedUser: Teacher) => {
+    const dataIndex = teachers.findIndex(t => t.id === updatedUser.id)
     
     if (dataIndex !== -1) {
-        if (isTeacher) {
-            teachers[dataIndex] = updatedUser as Teacher;
-        } else {
-            students[dataIndex] = updatedUser as Student;
-        }
+        teachers[dataIndex] = updatedUser as Teacher;
         setUser(updatedUser); // Force re-render with new data
         setCurrentAvatarId(updatedUser.gender === 'Female' ? 'avatar-female' : 'avatar-male');
     }
@@ -167,7 +158,7 @@ export default function ProfilePage() {
 
           <CardTitle className="text-2xl">{user.name}</CardTitle>
           <CardDescription>
-            <Badge variant={isTeacher ? "default" : "secondary"} className="capitalize">
+            <Badge variant={"default"} className="capitalize">
               {role}
             </Badge>
           </CardDescription>
@@ -186,24 +177,10 @@ export default function ProfilePage() {
                 <PersonStanding className="h-5 w-5 text-muted-foreground" />
                 <span className="font-medium">{user.gender}</span>
             </div>
-             {isTeacher && 'experience' in user && (
-              <div className="flex items-center gap-4">
-                <Trophy className="h-5 w-5 text-muted-foreground" />
-                <span className="font-medium">{user.experience} years of experience</span>
-              </div>
-            )}
-            {!isTeacher && 'branch' in user && (
-              <>
-                 <div className="flex items-center gap-4">
-                  <GraduationCap className="h-5 w-5 text-muted-foreground" />
-                  <span className="font-medium">{user.branch} - Year {user.year}</span>
-                </div>
-                 <div className="flex items-center gap-4">
-                  <Shield className="h-5 w-5 text-muted-foreground" />
-                  <span className="font-medium">Section {user.section}</span>
-                </div>
-              </>
-            )}
+             <div className="flex items-center gap-4">
+              <Trophy className="h-5 w-5 text-muted-foreground" />
+              <span className="font-medium">{user.experience} years of experience</span>
+            </div>
           </div>
         </CardContent>
          <CardFooter className="justify-center">
@@ -243,12 +220,10 @@ export default function ProfilePage() {
                                 </SelectContent>
                             </Select>
                         </div>
-                         {isTeacher && 'experience' in editedUser && (
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label htmlFor="experience" className="text-right">Experience</Label>
-                                <Input id="experience" name="experience" type="number" value={editedUser.experience} onChange={handleInputChange} className="col-span-3" />
-                            </div>
-                        )}
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="experience" className="text-right">Experience</Label>
+                            <Input id="experience" name="experience" type="number" value={editedUser.experience} onChange={handleInputChange} className="col-span-3" />
+                        </div>
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
