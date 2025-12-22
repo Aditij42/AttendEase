@@ -101,6 +101,7 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
                   mode="single"
                   selected={date}
                   onSelect={setDate}
+                  disabled={{ after: new Date() }}
                   initialFocus
                 />
               </PopoverContent>
