@@ -23,17 +23,19 @@ type UserNavProps = {
   role: 'teacher' | 'student';
   name: string;
   email: string;
+  gender: 'Male' | 'Female' | 'Other';
 }
 
-export function UserNav({ role, name, email }: UserNavProps) {
-  const avatarImage = PlaceHolderImages.find(p => p.id === `${role}-avatar-1`)
+export function UserNav({ role, name, email, gender }: UserNavProps) {
+  const avatarId = gender === 'Female' ? 'avatar-female' : 'avatar-male';
+  const avatarImage = PlaceHolderImages.find(p => p.id === avatarId)
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-          <Avatar className="h-9 w-9">
-             {avatarImage && <AvatarImage src={avatarImage.imageUrl} alt={name} />}
+          <Avatar className="h-9 w-9 bg-muted/50 p-1">
+             {avatarImage && <AvatarImage src={avatarImage.imageUrl} alt={name} className="invert-0 dark:invert" />}
             <AvatarFallback>
               <User />
             </AvatarFallback>

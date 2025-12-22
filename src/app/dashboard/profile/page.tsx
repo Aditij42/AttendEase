@@ -36,14 +36,15 @@ export default function ProfilePage() {
   const role = isTeacher ? "teacher" : "student"
   const user = isTeacher ? teachers[0] : students[0]
 
-  const [currentAvatarId, setCurrentAvatarId] = React.useState(`${role}-avatar-1`)
+  const initialAvatarId = user.gender === 'Female' ? 'avatar-female' : 'avatar-male';
+  const [currentAvatarId, setCurrentAvatarId] = React.useState(initialAvatarId);
   const [selectedAvatarId, setSelectedAvatarId] = React.useState(currentAvatarId)
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)
   
   const { toast } = useToast()
 
   const avatarImage = PlaceHolderImages.find(p => p.id === currentAvatarId)
-  const avatarOptions = PlaceHolderImages.filter(p => p.id.startsWith(role))
+  const avatarOptions = PlaceHolderImages; // Use all available generic avatars
 
   const handleSave = () => {
     setCurrentAvatarId(selectedAvatarId)
@@ -65,10 +66,10 @@ export default function ProfilePage() {
            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <div className="relative group cursor-pointer">
-                <Avatar className="h-24 w-24 mb-4">
+                <Avatar className="h-24 w-24 mb-4 bg-muted-foreground/20 p-2">
                   {avatarImage && <AvatarImage src={avatarImage.imageUrl} alt={user.name} />}
-                  <AvatarFallback className="text-3xl">
-                    {user.name.split(' ').map(n => n[0]).join('')}
+                  <AvatarFallback className="text-3xl bg-transparent">
+                    <User className="h-16 w-16 text-muted-foreground" />
                   </AvatarFallback>
                 </Avatar>
                 <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -83,12 +84,12 @@ export default function ProfilePage() {
                   Select a new avatar from the options below.
                 </DialogDescription>
               </DialogHeader>
-              <div className="grid grid-cols-3 gap-4 py-4">
+              <div className="grid grid-cols-2 gap-4 py-4 place-items-center">
                 {avatarOptions.map(option => (
                   <div 
                     key={option.id} 
                     className={cn(
-                      "relative rounded-full overflow-hidden cursor-pointer border-4",
+                      "relative rounded-full overflow-hidden cursor-pointer border-4 h-24 w-24 flex items-center justify-center p-2 bg-muted-foreground/10",
                       selectedAvatarId === option.id ? "border-primary" : "border-transparent"
                     )}
                     onClick={() => setSelectedAvatarId(option.id)}
@@ -96,9 +97,9 @@ export default function ProfilePage() {
                     <Image 
                       src={option.imageUrl} 
                       alt={option.description}
-                      width={100}
-                      height={100}
-                      className="aspect-square object-cover" 
+                      width={60}
+                      height={60}
+                      className="aspect-square object-cover invert-0 dark:invert" 
                     />
                   </div>
                 ))}

@@ -85,7 +85,7 @@ export default function DashboardLayout({
             {/* Can add breadcrumbs or search here */}
           </div>
           <ThemeToggle />
-          <UserNav role={role} name={user.name} email={user.email} />
+          <UserNav role={role} name={user.name} email={user.email} gender={user.gender} />
         </header>
         <main className="flex-1 p-4 lg:p-6">{children}</main>
       </SidebarInset>
