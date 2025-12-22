@@ -53,7 +53,8 @@ export default function StudentRegisterPage() {
             id: `s${students.length + 1}`,
             ...data
         };
-        students.push(newStudent);
+        // Add the new student to the beginning of the array to simulate login
+        students.unshift(newStudent);
         toast({
             title: "Account Created",
             description: "You have been successfully registered.",

@@ -1,3 +1,4 @@
+
 import Link from "next/link"
 import { LogOut, User } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
@@ -29,7 +30,7 @@ type UserNavProps = {
 export function UserNav({ role, name, email, gender }: UserNavProps) {
   const avatarId = gender === 'Female' ? 'avatar-female' : 'avatar-male';
   const avatarImage = PlaceHolderImages.find(p => p.id === avatarId)
-  const profileLink = `/dashboard/${role}/profile`;
+  const profileLink = `/dashboard/profile`;
 
   return (
     <DropdownMenu>

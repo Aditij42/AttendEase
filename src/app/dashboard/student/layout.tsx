@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -34,7 +35,7 @@ export default function DashboardLayout({
 
   const navItems = [
     { name: "Dashboard", href: "/dashboard/student", icon: LayoutDashboard },
-    { name: "Profile", href: "/dashboard/student/profile", icon: User },
+    { name: "Profile", href: "/dashboard/profile", icon: User },
   ]
 
   return (

@@ -51,7 +51,8 @@ export default function TeacherRegisterPage() {
             id: `t${teachers.length + 1}`,
             ...data
         };
-        teachers.push(newTeacher);
+        // Add the new teacher to the beginning of the array to simulate login
+        teachers.unshift(newTeacher);
         toast({
             title: "Account Created",
             description: "You have been successfully registered.",
