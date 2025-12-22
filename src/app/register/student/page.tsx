@@ -45,16 +45,28 @@ export default function StudentRegisterPage() {
     const router = useRouter()
     const { toast } = useToast()
     const { register, handleSubmit, control, formState: { errors } } = useForm<z.infer<typeof studentSchema>>({
-        resolver: zodResolver(studentSchema)
+        resolver: zodResolver(studentSchema),
+        defaultValues: {
+            name: "",
+            email: "",
+            password: "",
+            section: "",
+        }
     });
 
     const onSubmit = (data: z.infer<typeof studentSchema>) => {
         const newStudent: Student = {
-            id: `s${students.length + 1}`,
+            id: `s${students.length + 1 + Math.random()}`,
             ...data
         };
-        // Add the new student to the beginning of the array to simulate login
+        
         students.unshift(newStudent);
+        try {
+            localStorage.setItem('currentUser', JSON.stringify(newStudent));
+        } catch (error) {
+            console.error("Could not save user to localStorage", error);
+        }
+
         toast({
             title: "Account Created",
             description: "You have been successfully registered.",

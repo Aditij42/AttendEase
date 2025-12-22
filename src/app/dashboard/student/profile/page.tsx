@@ -42,29 +42,80 @@ import type { Student } from "@/lib/types"
 export default function ProfilePage() {
   const role = "student"
   
-  // We use a state to force re-render when user data changes
-  const [user, setUser] = React.useState<Student>(() => students[0]);
-
-  const initialAvatarId = user.gender === 'Female' ? 'avatar-female' : 'avatar-male';
-  const [currentAvatarId, setCurrentAvatarId] = React.useState(initialAvatarId);
-  const [selectedAvatarId, setSelectedAvatarId] = React.useState(currentAvatarId)
+  const [user, setUser] = React.useState<Student | null>(null);
+  
+  const [editedUser, setEditedUser] = React.useState<Student | null>(null);
   const [isAvatarDialogOpen, setIsAvatarDialogOpen] = React.useState(false)
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false)
   
-  const [editedUser, setEditedUser] = React.useState(user);
-
   const { toast } = useToast()
+  
+  React.useEffect(() => {
+    try {
+      const savedUser = localStorage.getItem('currentUser');
+      if (savedUser) {
+        const parsedUser = JSON.parse(savedUser);
+        if (parsedUser && parsedUser.id.startsWith('s')) {
+          setUser(parsedUser);
+          setEditedUser(parsedUser);
+        } else {
+          setUser(students[0]);
+          setEditedUser(students[0]);
+        }
+      } else {
+        setUser(students[0]);
+        setEditedUser(students[0]);
+      }
+    } catch (error) {
+      console.error("Failed to parse user from localStorage", error)
+      setUser(students[0]);
+      setEditedUser(students[0]);
+    }
+  }, []);
+
+  const getAvatarId = (gender?: 'Male' | 'Female' | 'Other') => {
+    return gender === 'Female' ? 'avatar-female' : 'avatar-male';
+  }
+
+  const [currentAvatarId, setCurrentAvatarId] = React.useState(getAvatarId(user?.gender));
+  const [selectedAvatarId, setSelectedAvatarId] = React.useState(currentAvatarId)
+  
+  React.useEffect(() => {
+    if (user) {
+      const avatarId = getAvatarId(user.gender);
+      setCurrentAvatarId(avatarId);
+      setSelectedAvatarId(avatarId);
+    }
+  }, [user]);
 
   const avatarImage = PlaceHolderImages.find(p => p.id === currentAvatarId)
   const avatarOptions = PlaceHolderImages;
 
-  const handleAvatarSave = () => {
-    setCurrentAvatarId(selectedAvatarId)
-    // Update the gender in the main user object if the avatar implies a gender change
-    const newGender = selectedAvatarId === 'avatar-female' ? 'Female' : 'Male';
-    if(user.gender !== newGender) {
-        handleProfileUpdate({...user, gender: newGender});
+  const handleProfileUpdate = (updatedUser: Student) => {
+    const dataIndex = students.findIndex(s => s.id === updatedUser.id)
+    
+    if (dataIndex !== -1) {
+        students[dataIndex] = updatedUser;
+    } else {
+        // If user wasn't in original data (i.e. new registration), add them
+        const existingIndex = students.findIndex(s => s.id === updatedUser.id);
+        if (existingIndex === -1) {
+          students.unshift(updatedUser);
+        }
     }
+
+    setUser(updatedUser);
+    localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+  }
+
+
+  const handleAvatarSave = () => {
+    if (!editedUser) return;
+    const newGender = selectedAvatarId === 'avatar-female' ? 'Female' : 'Male';
+    const updatedUser = {...editedUser, gender: newGender };
+    handleProfileUpdate(updatedUser);
+    
+    setCurrentAvatarId(selectedAvatarId)
     toast({
       title: "Profile Updated",
       description: "Your profile picture has been changed.",
@@ -73,25 +124,20 @@ export default function ProfilePage() {
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!editedUser) return;
     const { name, value } = e.target;
-    setEditedUser(prev => ({...prev, [name]: value}));
+    setEditedUser(prev => prev ? ({...prev, [name]: value}) : null);
   }
 
-  const handleSelectChange = (name: string, value: string) => {
-    setEditedUser(prev => ({...prev, [name]: value}));
+  const handleSelectChange = (name: keyof Student, value: string) => {
+    if (!editedUser) return;
+    const parsedValue = name === 'year' ? parseInt(value) : value;
+    setEditedUser(prev => prev ? ({...prev, [name]: parsedValue}) as Student : null);
   }
 
-  const handleProfileUpdate = (updatedUser: Student) => {
-    const dataIndex = students.findIndex(s => s.id === updatedUser.id)
-    
-    if (dataIndex !== -1) {
-        students[dataIndex] = updatedUser as Student;
-        setUser(updatedUser); // Force re-render with new data
-        setCurrentAvatarId(updatedUser.gender === 'Female' ? 'avatar-female' : 'avatar-male');
-    }
-  }
 
   const handleEditSave = () => {
+    if (!editedUser) return;
     handleProfileUpdate(editedUser);
     toast({
       title: "Profile Saved",
@@ -99,6 +145,20 @@ export default function ProfilePage() {
     })
     setIsEditDialogOpen(false)
   }
+  
+  const handleOpenEditDialog = () => {
+    setEditedUser(user);
+    setIsEditDialogOpen(true);
+  }
+
+  if (!user || !editedUser) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <p>Loading profile...</p>
+      </div>
+    );
+  }
+
 
   return (
     <div className="flex flex-col gap-6">
@@ -194,7 +254,7 @@ export default function ProfilePage() {
          <CardFooter className="justify-center">
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                 <DialogTrigger asChild>
-                    <Button variant="outline" onClick={() => setEditedUser(user)}>
+                    <Button variant="outline" onClick={handleOpenEditDialog}>
                         <Edit className="mr-2 h-4 w-4" />
                         Edit Profile
                     </Button>
@@ -217,7 +277,7 @@ export default function ProfilePage() {
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="gender" className="text-right">Gender</Label>
-                             <Select onValueChange={(value) => handleSelectChange('gender', value)} defaultValue={editedUser.gender}>
+                             <Select onValueChange={(value) => handleSelectChange('gender', value)} value={editedUser.gender}>
                                 <SelectTrigger className="col-span-3">
                                     <SelectValue placeholder="Select gender" />
                                 </SelectTrigger>
@@ -230,7 +290,7 @@ export default function ProfilePage() {
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="branch" className="text-right">Branch</Label>
-                             <Select onValueChange={(value) => handleSelectChange('branch', value)} defaultValue={editedUser.branch}>
+                             <Select onValueChange={(value) => handleSelectChange('branch', value)} value={editedUser.branch}>
                                 <SelectTrigger className="col-span-3">
                                     <SelectValue placeholder="Select branch" />
                                 </SelectTrigger>
@@ -243,7 +303,7 @@ export default function ProfilePage() {
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="year" className="text-right">Year</Label>
-                             <Select onValueChange={(value) => handleSelectChange('year', value)} defaultValue={String(editedUser.year)}>
+                             <Select onValueChange={(value) => handleSelectChange('year', value)} value={String(editedUser.year)}>
                                 <SelectTrigger className="col-span-3">
                                     <SelectValue placeholder="Select year" />
                                 </SelectTrigger>

@@ -19,6 +19,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { students, subjects, attendanceRecords, enrollments } from "@/lib/data"
+import type { Student } from "@/lib/types"
 import { format, subDays, getDay } from "date-fns"
 import { Button } from "@/components/ui/button"
 import {
@@ -36,13 +37,31 @@ import { useToast } from "@/hooks/use-toast"
 import { PlusCircle } from "lucide-react"
 
 export default function StudentDashboard() {
-  const student = students[0]
+  const [student, setStudent] = React.useState<Student>(students[0])
   const { toast } = useToast()
   
+  React.useEffect(() => {
+    try {
+      const savedUser = localStorage.getItem('currentUser');
+      if (savedUser) {
+        const parsedUser = JSON.parse(savedUser);
+        if (parsedUser && parsedUser.id.startsWith('s')) {
+          setStudent(parsedUser);
+        }
+      }
+    } catch (error) {
+      console.error("Failed to parse user from localStorage", error)
+    }
+  }, []);
+
   const [studentEnrollments, setStudentEnrollments] = React.useState(() => enrollments.filter(e => e.studentId === student.id));
 
   const [isJoinDialogOpen, setIsJoinDialogOpen] = React.useState(false);
   const [subjectCode, setSubjectCode] = React.useState("");
+
+  React.useEffect(() => {
+    setStudentEnrollments(enrollments.filter(e => e.studentId === student.id));
+  }, [student.id]);
 
   const studentSubjects = studentEnrollments
     .map(e => subjects.find(s => s.id === e.subjectId))

@@ -43,16 +43,28 @@ export default function TeacherRegisterPage() {
     const router = useRouter()
     const { toast } = useToast()
     const { register, handleSubmit, control, formState: { errors } } = useForm<z.infer<typeof teacherSchema>>({
-        resolver: zodResolver(teacherSchema)
+        resolver: zodResolver(teacherSchema),
+        defaultValues: {
+            name: "",
+            email: "",
+            password: "",
+            experience: 0,
+        }
     });
 
     const onSubmit = (data: z.infer<typeof teacherSchema>) => {
         const newTeacher: Teacher = {
-            id: `t${teachers.length + 1}`,
+            id: `t${teachers.length + 1 + Math.random()}`,
             ...data
         };
-        // Add the new teacher to the beginning of the array to simulate login
+        
         teachers.unshift(newTeacher);
+        try {
+            localStorage.setItem('currentUser', JSON.stringify(newTeacher));
+        } catch (error) {
+            console.error("Could not save user to localStorage", error);
+        }
+        
         toast({
             title: "Account Created",
             description: "You have been successfully registered.",

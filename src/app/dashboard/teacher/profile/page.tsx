@@ -42,29 +42,81 @@ import type { Teacher } from "@/lib/types"
 export default function ProfilePage() {
   const role = "teacher"
   
-  // We use a state to force re-render when user data changes
-  const [user, setUser] = React.useState<Teacher>(() => teachers[0]);
-
-  const initialAvatarId = user.gender === 'Female' ? 'avatar-female' : 'avatar-male';
-  const [currentAvatarId, setCurrentAvatarId] = React.useState(initialAvatarId);
-  const [selectedAvatarId, setSelectedAvatarId] = React.useState(currentAvatarId)
+  const [user, setUser] = React.useState<Teacher | null>(null);
+  
+  const [editedUser, setEditedUser] = React.useState<Teacher | null>(null);
   const [isAvatarDialogOpen, setIsAvatarDialogOpen] = React.useState(false)
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false)
   
-  const [editedUser, setEditedUser] = React.useState(user);
-
   const { toast } = useToast()
+  
+  React.useEffect(() => {
+    try {
+      const savedUser = localStorage.getItem('currentUser');
+      if (savedUser) {
+        const parsedUser = JSON.parse(savedUser);
+        if (parsedUser && parsedUser.id.startsWith('t')) {
+          setUser(parsedUser);
+          setEditedUser(parsedUser);
+        } else {
+          setUser(teachers[0]);
+          setEditedUser(teachers[0]);
+        }
+      } else {
+        setUser(teachers[0]);
+        setEditedUser(teachers[0]);
+      }
+    } catch (error) {
+      console.error("Failed to parse user from localStorage", error)
+      setUser(teachers[0]);
+      setEditedUser(teachers[0]);
+    }
+  }, []);
+
+  const getAvatarId = (gender?: 'Male' | 'Female' | 'Other') => {
+    return gender === 'Female' ? 'avatar-female' : 'avatar-male';
+  }
+
+  const [currentAvatarId, setCurrentAvatarId] = React.useState(getAvatarId(user?.gender));
+  const [selectedAvatarId, setSelectedAvatarId] = React.useState(currentAvatarId)
+  
+  React.useEffect(() => {
+    if (user) {
+      const avatarId = getAvatarId(user.gender);
+      setCurrentAvatarId(avatarId);
+      setSelectedAvatarId(avatarId);
+    }
+  }, [user]);
 
   const avatarImage = PlaceHolderImages.find(p => p.id === currentAvatarId)
   const avatarOptions = PlaceHolderImages;
 
-  const handleAvatarSave = () => {
-    setCurrentAvatarId(selectedAvatarId)
-    // Update the gender in the main user object if the avatar implies a gender change
-    const newGender = selectedAvatarId === 'avatar-female' ? 'Female' : 'Male';
-    if(user.gender !== newGender) {
-        handleProfileUpdate({...user, gender: newGender});
+  const handleProfileUpdate = (updatedUser: Teacher) => {
+    const dataIndex = teachers.findIndex(t => t.id === updatedUser.id)
+    
+    if (dataIndex !== -1) {
+        teachers[dataIndex] = updatedUser;
+    } else {
+        const existingIndex = teachers.findIndex(t => t.id === updatedUser.id);
+        if (existingIndex === -1) {
+          teachers.unshift(updatedUser);
+        }
     }
+    
+    setUser(updatedUser);
+    localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+  }
+
+
+  const handleAvatarSave = () => {
+    if (!editedUser) return;
+
+    const newGender = selectedAvatarId === 'avatar-female' ? 'Female' : 'Male';
+    const updatedUser = {...editedUser, gender: newGender };
+    
+    handleProfileUpdate(updatedUser);
+
+    setCurrentAvatarId(selectedAvatarId);
     toast({
       title: "Profile Updated",
       description: "Your profile picture has been changed.",
@@ -73,31 +125,39 @@ export default function ProfilePage() {
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!editedUser) return;
     const { name, value } = e.target;
-    setEditedUser(prev => ({...prev, [name]: value}));
+    const parsedValue = name === 'experience' ? parseInt(value) : value;
+    setEditedUser(prev => prev ? ({...prev, [name]: parsedValue}) : null);
   }
 
   const handleSelectChange = (value: 'Male' | 'Female' | 'Other') => {
-    setEditedUser(prev => ({...prev, gender: value}));
+    if (!editedUser) return;
+    setEditedUser(prev => prev ? ({...prev, gender: value}) : null);
   }
 
-  const handleProfileUpdate = (updatedUser: Teacher) => {
-    const dataIndex = teachers.findIndex(t => t.id === updatedUser.id)
-    
-    if (dataIndex !== -1) {
-        teachers[dataIndex] = updatedUser as Teacher;
-        setUser(updatedUser); // Force re-render with new data
-        setCurrentAvatarId(updatedUser.gender === 'Female' ? 'avatar-female' : 'avatar-male');
-    }
-  }
 
   const handleEditSave = () => {
+    if (!editedUser) return;
     handleProfileUpdate(editedUser);
     toast({
       title: "Profile Saved",
       description: "Your profile details have been updated.",
     })
     setIsEditDialogOpen(false)
+  }
+
+  const handleOpenEditDialog = () => {
+    setEditedUser(user);
+    setIsEditDialogOpen(true);
+  }
+
+  if (!user || !editedUser) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <p>Loading profile...</p>
+      </div>
+    );
   }
 
   return (
@@ -186,7 +246,7 @@ export default function ProfilePage() {
          <CardFooter className="justify-center">
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                 <DialogTrigger asChild>
-                    <Button variant="outline" onClick={() => setEditedUser(user)}>
+                    <Button variant="outline" onClick={handleOpenEditDialog}>
                         <Edit className="mr-2 h-4 w-4" />
                         Edit Profile
                     </Button>
@@ -209,7 +269,7 @@ export default function ProfilePage() {
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="gender" className="text-right">Gender</Label>
-                             <Select onValueChange={handleSelectChange} defaultValue={editedUser.gender}>
+                             <Select onValueChange={handleSelectChange} value={editedUser.gender}>
                                 <SelectTrigger className="col-span-3">
                                     <SelectValue placeholder="Select gender" />
                                 </SelectTrigger>

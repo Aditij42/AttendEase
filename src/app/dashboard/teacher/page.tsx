@@ -37,13 +37,27 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { subjects, teachers, attendanceRecords, enrollments } from "@/lib/data"
-import type { Subject } from "@/lib/types"
+import type { Subject, Teacher } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { Progress } from "@/components/ui/progress"
 
 export default function TeacherDashboard() {
-  const teacher = teachers[0]
-  // We manage the subjects in a state to allow for dynamic updates (add/remove)
+  const [teacher, setTeacher] = React.useState<Teacher>(teachers[0])
+
+  React.useEffect(() => {
+    try {
+      const savedUser = localStorage.getItem('currentUser');
+      if (savedUser) {
+        const parsedUser = JSON.parse(savedUser);
+        if (parsedUser && parsedUser.id.startsWith('t')) {
+          setTeacher(parsedUser);
+        }
+      }
+    } catch (error) {
+       console.error("Failed to parse user from localStorage", error)
+    }
+  }, []);
+  
   const [currentSubjects, setCurrentSubjects] = React.useState<Subject[]>(subjects);
   const [newSubjectName, setNewSubjectName] = React.useState("")
   const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false)
@@ -57,7 +71,6 @@ export default function TeacherDashboard() {
         name: newSubjectName.trim(),
         code: `CS${Math.floor(Math.random() * 300) + 100}`
       }
-      // Directly mutate the imported array for now
       subjects.push(newSubject)
       setCurrentSubjects([...subjects])
 
@@ -79,13 +92,11 @@ export default function TeacherDashboard() {
   const handleRemoveSubject = (subjectId: string) => {
     const subjectName = subjects.find(s => s.id === subjectId)?.name || 'The subject';
 
-    // Filter out the subject
     const subjectIndex = subjects.findIndex(s => s.id === subjectId);
     if (subjectIndex > -1) {
         subjects.splice(subjectIndex, 1);
     }
     
-    // Filter out related enrollments
     const enrollmentsToRemove = enrollments.filter(e => e.subjectId === subjectId);
     enrollmentsToRemove.forEach(e_rem => {
         const enrollmentIndex = enrollments.findIndex(e => e.studentId === e_rem.studentId && e.subjectId === e_rem.subjectId);
@@ -94,7 +105,6 @@ export default function TeacherDashboard() {
         }
     })
 
-    // Filter out related attendance records
      const recordsToRemove = attendanceRecords.filter(r => r.subjectId === subjectId);
      recordsToRemove.forEach(r_rem => {
         const recordIndex = attendanceRecords.findIndex(r => r.studentId === r_rem.studentId && r.subjectId === r_rem.subjectId && r.date === r_rem.date);

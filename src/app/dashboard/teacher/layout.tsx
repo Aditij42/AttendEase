@@ -20,6 +20,7 @@ import {
 import Logo from "@/components/logo"
 import { UserNav } from "@/components/user-nav"
 import { teachers } from "@/lib/data"
+import type { Teacher } from "@/lib/types"
 import { LayoutDashboard, User, Users } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 
@@ -29,9 +30,23 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   const pathname = usePathname()
-  
   const role = "teacher"
-  const user = teachers[0]
+
+  const [user, setUser] = React.useState<Teacher>(teachers[0]);
+
+  React.useEffect(() => {
+    try {
+      const savedUser = localStorage.getItem('currentUser');
+      if (savedUser) {
+        const parsedUser = JSON.parse(savedUser);
+        if (parsedUser && parsedUser.id.startsWith('t')) { // Simple check for teacher
+          setUser(parsedUser);
+        }
+      }
+    } catch (error) {
+       console.error("Failed to parse user from localStorage", error)
+    }
+  }, []);
 
   const navItems = [
     { name: "Dashboard", href: "/dashboard/teacher", icon: LayoutDashboard },
@@ -48,10 +63,7 @@ export default function DashboardLayout({
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => {
-              // Exact match for dashboard, prefix match for others.
-              const isActive = item.href === '/dashboard/teacher'
-                ? pathname === item.href
-                : pathname.startsWith(item.href);
+              const isActive = pathname.startsWith(item.href) && (item.href === '/dashboard/teacher' ? pathname.length === item.href.length : true);
 
               return (
                 <SidebarMenuItem key={item.name}>
