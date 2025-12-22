@@ -42,6 +42,7 @@ export default function TeacherDashboard() {
       const newSubject: Subject = {
         id: `sub${subjects.length + 1}`,
         name: newSubjectName.trim(),
+        code: `CS${Math.floor(Math.random() * 300) + 100}`
       }
       // Directly mutate the imported array
       subjects.push(newSubject)
@@ -117,8 +118,8 @@ export default function TeacherDashboard() {
           return (
             <Card key={subject.id} className="flex flex-col">
               <CardHeader>
+                <CardDescription>{subject.code}</CardDescription>
                 <CardTitle>{subject.name}</CardTitle>
-                <CardDescription>Click to manage attendance</CardDescription>
               </CardHeader>
               <CardContent className="flex-grow">
                  <div className="space-y-2">

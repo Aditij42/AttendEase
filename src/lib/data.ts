@@ -25,10 +25,10 @@ export const students: Student[] = [
 ];
 
 export const subjects: Subject[] = [
-  { id: 'sub1', name: 'Advanced Algorithms' },
-  { id: 'sub2', name: 'Modern Web Development' },
-  { id: 'sub3', name: 'Database Systems' },
-  { id: 'sub4', name: 'Machine Learning' },
+  { id: 'sub1', name: 'Advanced Algorithms', code: 'CS301' },
+  { id: 'sub2', name: 'Modern Web Development', code: 'CS302' },
+  { id: 'sub3', name: 'Database Systems', code: 'CS201' },
+  { id: 'sub4', name: 'Machine Learning', code: 'CS401' },
 ]
 
 export const enrollments: Enrollment[] = students.flatMap(student => 
