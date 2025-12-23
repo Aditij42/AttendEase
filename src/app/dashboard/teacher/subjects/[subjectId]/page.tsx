@@ -2,17 +2,11 @@
 "use client"
 
 import * as React from "react"
-import { format } from "date-fns"
-import { Calendar as CalendarIcon, Check, X, User } from "lucide-react"
+import { format, isValid, parse } from "date-fns"
+import { Calendar as CalendarIcon, Check, X, User, ArrowRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/ui/calendar"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
 import {
   Table,
   TableBody,
@@ -23,6 +17,7 @@ import {
 } from "@/components/ui/table"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
+import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { subjects, students, attendanceRecords as allRecords, enrollments, saveData } from "@/lib/data"
 import type { AttendanceStatus, AttendanceRecord } from "@/lib/types"
@@ -30,9 +25,14 @@ import { useToast } from "@/hooks/use-toast"
 
 export default function AttendancePage({ params: paramsPromise }: { params: Promise<{ subjectId: string }> }) {
   const params = React.use(paramsPromise)
-  const [date, setDate] = React.useState<Date | undefined>(new Date())
+  const [date, setDate] = React.useState<Date>(new Date())
   const subject = subjects.find(s => s.id === params.subjectId);
   const { toast } = useToast()
+
+  const [day, setDay] = React.useState(() => format(new Date(), "dd"));
+  const [month, setMonth] = React.useState(() => format(new Date(), "MM"));
+  const [year, setYear] = React.useState(() => format(new Date(), "yyyy"));
+
 
   const [attendance, setAttendance] = React.useState<Record<string, AttendanceStatus>>({});
 
@@ -78,6 +78,23 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
     setAttendance(prev => ({...prev, [studentId]: status}));
   }
 
+  const handleDateFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const dateString = `${year}-${month}-${day}`;
+    const parsedDate = parse(dateString, "yyyy-MM-dd", new Date());
+
+    if (isValid(parsedDate) && parsedDate <= new Date()) {
+        setDate(parsedDate);
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Invalid Date",
+            description: "Please enter a valid date that is not in the future."
+        });
+    }
+  }
+
+
   const handleSave = () => {
     if (!date) return;
     const dateString = format(date, "yyyy-MM-dd");
@@ -121,34 +138,30 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
       <Card>
         <CardHeader>
           <CardTitle>Mark Attendance</CardTitle>
-          <CardDescription>Select a date and mark each student as present or absent.</CardDescription>
+          <CardDescription>Enter a date and mark each student as present or absent.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center gap-4">
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant={"outline"}
-                  className={cn(
-                    "w-[280px] justify-start text-left font-normal",
-                    !date && "text-muted-foreground"
-                  )}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {date ? format(date, "PPP") : <span>Pick a date</span>}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <Calendar
-                  mode="single"
-                  selected={date}
-                  onSelect={setDate}
-                  disabled={{ after: new Date() }}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-          </div>
+          <form onSubmit={handleDateFormSubmit} className="flex items-end gap-2">
+             <div className="grid gap-1.5">
+                <Label htmlFor="day">Day</Label>
+                <Input id="day" type="text" placeholder="DD" value={day} onChange={e => setDay(e.target.value)} className="w-20"/>
+            </div>
+             <div className="grid gap-1.5">
+                <Label htmlFor="month">Month</Label>
+                <Input id="month" type="text" placeholder="MM" value={month} onChange={e => setMonth(e.target.value)} className="w-20"/>
+            </div>
+            <div className="grid gap-1.5">
+                <Label htmlFor="year">Year</Label>
+                <Input id="year" type="text" placeholder="YYYY" value={year} onChange={e => setYear(e.target.value)} className="w-24"/>
+            </div>
+            <Button type="submit">
+                Go to Date <ArrowRight className="ml-2 h-4 w-4"/>
+            </Button>
+          </form>
+          
+           <p className="text-sm font-medium text-muted-foreground pt-2">
+            Showing records for: <span className="text-foreground">{format(date, "PPP")}</span>
+           </p>
 
           <div className="border rounded-md">
             <Table>
