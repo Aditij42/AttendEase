@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { students as allStudents } from "@/lib/data"
+import { students as allStudents, saveData } from "@/lib/data"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { User, Trash2 } from "lucide-react"
@@ -43,13 +43,13 @@ const branches: Record<string, string> = {
 export default function SectionPage({ params: paramsPromise }: { params: Promise<{ branch: string, year: string, section: string }> }) {
   const params = React.use(paramsPromise)
   
-  const getFilteredStudents = () => {
+  const getFilteredStudents = React.useCallback(() => {
     return allStudents.filter(s => 
       s.branch.toLowerCase() === params.branch.toLowerCase() && 
       s.year === parseInt(params.year) &&
       s.section.toLowerCase() === params.section.toLowerCase()
     ).sort((a, b) => a.name.localeCompare(b.name));
-  }
+  }, [params]);
 
   const [students, setStudents] = React.useState<Student[]>(getFilteredStudents);
   const { toast } = useToast();
@@ -57,7 +57,7 @@ export default function SectionPage({ params: paramsPromise }: { params: Promise
   React.useEffect(() => {
     // This effect ensures the student list is up-to-date if the underlying data changes
     setStudents(getFilteredStudents());
-  }, [allStudents, params]);
+  }, [allStudents, params, getFilteredStudents]);
 
   const branchCode = params.branch.toLowerCase();
   const branchName = branches[branchCode] || "Unknown Branch";
@@ -68,6 +68,7 @@ export default function SectionPage({ params: paramsPromise }: { params: Promise
     const dataIndex = allStudents.findIndex(s => s.id === studentId);
     if(dataIndex > -1) {
         allStudents.splice(dataIndex, 1);
+        saveData();
     }
 
     setStudents(prev => prev.filter(s => s.id !== studentId));

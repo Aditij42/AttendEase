@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/accordion"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import { students, subjects, attendanceRecords, enrollments } from "@/lib/data"
+import { students, subjects, attendanceRecords, enrollments, saveData } from "@/lib/data"
 import type { Student } from "@/lib/types"
 import { format, subDays, getDay } from "date-fns"
 import { Button } from "@/components/ui/button"
@@ -129,12 +129,8 @@ export default function StudentDashboard() {
     }
 
     const newEnrollment = { studentId: student.id, subjectId: subjectToJoin.id };
-    enrollments.push(newEnrollment); // Mutate global data
-    
-    // We need to trigger a re-render by updating state. 
-    // A better solution in a real app would be a state management library.
-    // For now, we can create a new array from the modified enrollments.
-    const updatedEnrollments = [...enrollments];
+    enrollments.push(newEnrollment);
+    saveData();
     
     toast({ title: "Successfully Enrolled", description: `You have joined ${subjectToJoin.name}.` });
     setSubjectCode("");

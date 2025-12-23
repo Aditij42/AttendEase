@@ -24,7 +24,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { subjects, students, attendanceRecords as allRecords, enrollments } from "@/lib/data"
+import { subjects, students, attendanceRecords as allRecords, enrollments, saveData } from "@/lib/data"
 import type { AttendanceStatus, AttendanceRecord } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 
@@ -42,7 +42,7 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
       .map(e => students.find(s => s.id === e.studentId))
       .filter((s): s is NonNullable<typeof s> => s !== undefined)
       .sort((a,b) => a.name.localeCompare(b.name));
-  }, [params.subjectId]);
+  }, [params.subjectId, enrollments, students]);
 
 
   React.useEffect(() => {
@@ -67,7 +67,7 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
 
       setAttendance(initialAttendance);
     }
-  }, [date, params.subjectId, enrolledStudents]);
+  }, [date, params.subjectId, enrolledStudents, allRecords]);
 
 
   if (!subject) {
@@ -103,6 +103,8 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
             }
         }
     });
+    
+    saveData();
     
     toast({
       title: "Attendance Saved",

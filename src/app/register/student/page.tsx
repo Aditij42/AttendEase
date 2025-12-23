@@ -27,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { students } from "@/lib/data"
+import { students, saveData } from "@/lib/data"
 import { useToast } from "@/hooks/use-toast";
 import type { Student } from "@/lib/types";
 
@@ -63,6 +63,7 @@ export default function StudentRegisterPage() {
         students.unshift(newStudent);
         try {
             localStorage.setItem('currentUser', JSON.stringify(newStudent));
+            saveData(); // Save the updated students list
         } catch (error) {
             console.error("Could not save user to localStorage", error);
         }

@@ -31,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { students } from "@/lib/data"
+import { students, saveData } from "@/lib/data"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { User, Mail, Camera, PersonStanding, Edit, GraduationCap, Calendar, BarChart } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -97,7 +97,6 @@ export default function ProfilePage() {
     if (dataIndex !== -1) {
         students[dataIndex] = updatedUser;
     } else {
-        // If user wasn't in original data (i.e. new registration), add them
         const existingIndex = students.findIndex(s => s.id === updatedUser.id);
         if (existingIndex === -1) {
           students.unshift(updatedUser);
@@ -106,6 +105,7 @@ export default function ProfilePage() {
 
     setUser(updatedUser);
     localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+    saveData();
   }
 
 

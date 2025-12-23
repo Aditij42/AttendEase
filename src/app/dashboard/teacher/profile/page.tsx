@@ -31,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { teachers } from "@/lib/data"
+import { teachers, saveData } from "@/lib/data"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { User, Mail, Camera, Trophy, PersonStanding, Edit } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -105,6 +105,7 @@ export default function ProfilePage() {
     
     setUser(updatedUser);
     localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+    saveData();
   }
 
 

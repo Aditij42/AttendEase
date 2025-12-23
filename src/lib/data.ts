@@ -1,6 +1,7 @@
+
 import { AttendanceRecord, Enrollment, Student, Subject, Teacher } from './types'
 
-export const teachers: Teacher[] = [
+let teachers: Teacher[] = [
   {
     id: 't1',
     name: 'Dr. Evelyn Reed',
@@ -10,7 +11,7 @@ export const teachers: Teacher[] = [
   },
 ]
 
-export const students: Student[] = [
+let students: Student[] = [
   // CE Students
   { id: 's1', name: 'Liam Johnson', email: 'liam.j@university.edu', branch: 'CE', year: 1, section: 'A', gender: 'Male' },
   { id: 's2', name: 'Olivia Smith', email: 'olivia.s@university.edu', branch: 'CE', year: 1, section: 'B', gender: 'Female' },
@@ -24,15 +25,14 @@ export const students: Student[] = [
   { id: 's8', name: 'Charlotte Davis', email: 'charlotte.d@university.edu', branch: 'ME', year: 2, section: 'D', gender: 'Female' },
 ];
 
-export const subjects: Subject[] = [
+let subjects: Subject[] = [
   { id: 'sub1', name: 'Advanced Algorithms', code: 'CS301' },
   { id: 'sub2', name: 'Modern Web Development', code: 'CS302' },
   { id: 'sub3', name: 'Database Systems', code: 'CS201' },
   { id: 'sub4', name: 'Machine Learning', code: 'CS401' },
 ]
 
-// Start with a few enrollments. More can be added via the UI.
-export const enrollments: Enrollment[] = [
+let enrollments: Enrollment[] = [
     { studentId: 's1', subjectId: 'sub1' },
     { studentId: 's1', subjectId: 'sub2' },
     { studentId: 's3', subjectId: 'sub1' },
@@ -52,7 +52,6 @@ const generateAttendanceForStudentSubject = (studentId: string, subjectId: strin
     const hash = (studentId + subjectId).split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     const isPresent = (hash + i) % 5 !== 0; // ~80% attendance
     
-    // Don't mark attendance for future dates
     if (date > new Date()) continue;
 
     records.push({
@@ -65,7 +64,49 @@ const generateAttendanceForStudentSubject = (studentId: string, subjectId: strin
   return records
 }
 
-
-export const attendanceRecords: AttendanceRecord[] = enrollments.flatMap(enrollment => 
+let attendanceRecords: AttendanceRecord[] = enrollments.flatMap(enrollment => 
     generateAttendanceForStudentSubject(enrollment.studentId, enrollment.subjectId)
 );
+
+
+// Functions to save and load data from localStorage
+const saveData = () => {
+    try {
+        localStorage.setItem('app_students', JSON.stringify(students));
+        localStorage.setItem('app_teachers', JSON.stringify(teachers));
+        localStorage.setItem('app_subjects', JSON.stringify(subjects));
+        localStorage.setItem('app_enrollments', JSON.stringify(enrollments));
+        localStorage.setItem('app_attendance', JSON.stringify(attendanceRecords));
+    } catch (e) {
+        console.error("Failed to save data to localStorage", e);
+    }
+}
+
+const loadData = () => {
+    try {
+        const storedStudents = localStorage.getItem('app_students');
+        if (storedStudents) students = JSON.parse(storedStudents);
+
+        const storedTeachers = localStorage.getItem('app_teachers');
+        if (storedTeachers) teachers = JSON.parse(storedTeachers);
+
+        const storedSubjects = localStorage.getItem('app_subjects');
+        if (storedSubjects) subjects = JSON.parse(storedSubjects);
+        
+        const storedEnrollments = localStorage.getItem('app_enrollments');
+        if (storedEnrollments) enrollments = JSON.parse(storedEnrollments);
+
+        const storedAttendance = localStorage.getItem('app_attendance');
+        if (storedAttendance) attendanceRecords = JSON.parse(storedAttendance);
+
+    } catch (e) {
+        console.error("Failed to load data from localStorage", e);
+    }
+}
+
+// Load data on initial script load
+if (typeof window !== 'undefined') {
+    loadData();
+}
+
+export { students, teachers, subjects, enrollments, attendanceRecords, saveData, loadData };

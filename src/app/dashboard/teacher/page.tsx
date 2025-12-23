@@ -36,13 +36,18 @@ import {
 
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { subjects, teachers, attendanceRecords, enrollments } from "@/lib/data"
+import { subjects, teachers, attendanceRecords, enrollments, saveData } from "@/lib/data"
 import type { Subject, Teacher } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { Progress } from "@/components/ui/progress"
 
 export default function TeacherDashboard() {
   const [teacher, setTeacher] = React.useState<Teacher>(teachers[0])
+  const [currentSubjects, setCurrentSubjects] = React.useState<Subject[]>(subjects);
+  const [newSubjectName, setNewSubjectName] = React.useState("")
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false)
+  const [subjectToDelete, setSubjectToDelete] = React.useState<Subject | null>(null);
+  const { toast } = useToast()
 
   React.useEffect(() => {
     try {
@@ -58,11 +63,10 @@ export default function TeacherDashboard() {
     }
   }, []);
   
-  const [currentSubjects, setCurrentSubjects] = React.useState<Subject[]>(subjects);
-  const [newSubjectName, setNewSubjectName] = React.useState("")
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false)
-  const [subjectToDelete, setSubjectToDelete] = React.useState<Subject | null>(null);
-  const { toast } = useToast()
+  React.useEffect(() => {
+    setCurrentSubjects(subjects);
+  }, [subjects]);
+
 
   const handleCreateSubject = () => {
     if (newSubjectName.trim()) {
@@ -72,6 +76,7 @@ export default function TeacherDashboard() {
         code: `CS${Math.floor(Math.random() * 300) + 100}`
       }
       subjects.push(newSubject)
+      saveData();
       setCurrentSubjects([...subjects])
 
       toast({
@@ -97,22 +102,23 @@ export default function TeacherDashboard() {
         subjects.splice(subjectIndex, 1);
     }
     
-    const enrollmentsToRemove = enrollments.filter(e => e.subjectId === subjectId);
-    enrollmentsToRemove.forEach(e_rem => {
-        const enrollmentIndex = enrollments.findIndex(e => e.studentId === e_rem.studentId && e.subjectId === e_rem.subjectId);
-        if(enrollmentIndex > -1) {
-            enrollments.splice(enrollmentIndex, 1);
+    // This is not ideal mutation, but works for this mock setup.
+    // In a real app, you'd send API requests to delete related data.
+    let i = enrollments.length;
+    while(i--) {
+        if(enrollments[i].subjectId === subjectId) {
+            enrollments.splice(i, 1);
         }
-    })
-
-     const recordsToRemove = attendanceRecords.filter(r => r.subjectId === subjectId);
-     recordsToRemove.forEach(r_rem => {
-        const recordIndex = attendanceRecords.findIndex(r => r.studentId === r_rem.studentId && r.subjectId === r_rem.subjectId && r.date === r_rem.date);
-        if(recordIndex > -1) {
-            attendanceRecords.splice(recordIndex, 1);
+    }
+    
+    let j = attendanceRecords.length;
+    while(j--) {
+        if(attendanceRecords[j].subjectId === subjectId) {
+            attendanceRecords.splice(j, 1);
         }
-    });
+    }
 
+    saveData();
     setCurrentSubjects([...subjects])
 
     toast({
