@@ -1,6 +1,8 @@
-import Link from "next/link";
-import { redirect } from 'next/navigation'
 
+'use client'
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,13 +15,44 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Logo from "@/components/logo";
 import { ArrowLeft } from "lucide-react";
+import { teachers } from "@/lib/data";
+import { useToast } from "@/hooks/use-toast";
+import * as React from "react";
 
 export default function TeacherLoginPage() {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [email, setEmail] = React.useState("e.reed@university.edu");
+  const [password, setPassword] = React.useState("password");
 
-  async function loginAction() {
-    'use server';
-    redirect('/dashboard/teacher')
-  }
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const user = teachers.find(t => t.email === email);
+
+    if (user) {
+      try {
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        toast({
+          title: "Login Successful",
+          description: `Welcome back, ${user.name}!`,
+        });
+        router.push('/dashboard/teacher');
+      } catch (error) {
+        console.error("Could not save user to localStorage", error);
+         toast({
+          variant: "destructive",
+          title: "Login Failed",
+          description: "An unexpected error occurred.",
+        });
+      }
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: "Invalid email or password.",
+      });
+    }
+  };
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background relative">
@@ -40,7 +73,7 @@ export default function TeacherLoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={loginAction} className="grid gap-4">
+          <form onSubmit={handleLogin} className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -48,14 +81,21 @@ export default function TeacherLoginPage() {
                 type="email"
                 placeholder="m@example.com"
                 required
-                defaultValue="e.reed@university.edu"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div className="grid gap-2">
               <div className="flex items-center">
                 <Label htmlFor="password">Password</Label>
               </div>
-              <Input id="password" type="password" required defaultValue="password" />
+              <Input 
+                id="password" 
+                type="password" 
+                required 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)} 
+              />
             </div>
             <Button type="submit" className="w-full">
               Login
