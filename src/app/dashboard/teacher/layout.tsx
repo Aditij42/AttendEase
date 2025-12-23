@@ -4,6 +4,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import dynamic from "next/dynamic"
 
 import {
   SidebarProvider,
@@ -18,11 +19,20 @@ import {
   SidebarInset,
 } from "@/components/ui/sidebar"
 import Logo from "@/components/logo"
-import { UserNav } from "@/components/user-nav"
 import { teachers } from "@/lib/data"
 import type { Teacher } from "@/lib/types"
 import { LayoutDashboard, User, Users } from "lucide-react"
-import { ThemeToggle } from "@/components/theme-toggle"
+import { Skeleton } from "@/components/ui/skeleton"
+
+const ThemeToggle = dynamic(() => import('@/components/theme-toggle').then(mod => mod.ThemeToggle), {
+  ssr: false,
+  loading: () => <Skeleton className="h-8 w-8 rounded-full" />,
+});
+
+const UserNav = dynamic(() => import('@/components/user-nav').then(mod => mod.UserNav), {
+  ssr: false,
+  loading: () => <Skeleton className="h-8 w-8 rounded-full" />,
+});
 
 export default function DashboardLayout({
   children,
@@ -32,7 +42,9 @@ export default function DashboardLayout({
   const pathname = usePathname()
   const role = "teacher"
 
-  const [user, setUser] = React.useState<Teacher>(teachers[0]);
+  const [user, setUser] = React.useState<Teacher | null>(null);
+  const [loading, setLoading] = React.useState(true);
+
 
   React.useEffect(() => {
     try {
@@ -41,10 +53,17 @@ export default function DashboardLayout({
         const parsedUser = JSON.parse(savedUser);
         if (parsedUser && parsedUser.id.startsWith('t')) { // Simple check for teacher
           setUser(parsedUser);
+        } else {
+           setUser(teachers[0]);
         }
+      } else {
+         setUser(teachers[0]);
       }
     } catch (error) {
        console.error("Failed to parse user from localStorage", error)
+       setUser(teachers[0]);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -53,6 +72,14 @@ export default function DashboardLayout({
     { name: "Students", href: "/dashboard/teacher/students", icon: Users },
     { name: "Profile", href: "/dashboard/teacher/profile", icon: User },
   ]
+
+  if (loading || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p>Loading...</p>
+      </div>
+    )
+  }
   
   return (
     <SidebarProvider>

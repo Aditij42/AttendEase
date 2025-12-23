@@ -4,6 +4,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import dynamic from "next/dynamic"
 
 import {
   SidebarProvider,
@@ -18,11 +19,21 @@ import {
   SidebarInset,
 } from "@/components/ui/sidebar"
 import Logo from "@/components/logo"
-import { UserNav } from "@/components/user-nav"
 import { students } from "@/lib/data"
 import type { Student } from "@/lib/types"
 import { LayoutDashboard, User } from "lucide-react"
-import { ThemeToggle } from "@/components/theme-toggle"
+import { Skeleton } from "@/components/ui/skeleton"
+
+const ThemeToggle = dynamic(() => import('@/components/theme-toggle').then(mod => mod.ThemeToggle), {
+  ssr: false,
+  loading: () => <Skeleton className="h-8 w-8 rounded-full" />,
+});
+
+const UserNav = dynamic(() => import('@/components/user-nav').then(mod => mod.UserNav), {
+  ssr: false,
+  loading: () => <Skeleton className="h-8 w-8 rounded-full" />,
+});
+
 
 export default function DashboardLayout({
   children,
