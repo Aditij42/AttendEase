@@ -42,7 +42,7 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
       .map(e => students.find(s => s.id === e.studentId))
       .filter((s): s is NonNullable<typeof s> => s !== undefined)
       .sort((a,b) => a.name.localeCompare(b.name));
-  }, [params.subjectId, enrollments, students]);
+  }, [params.subjectId]);
 
 
   React.useEffect(() => {
@@ -67,7 +67,7 @@ export default function AttendancePage({ params: paramsPromise }: { params: Prom
 
       setAttendance(initialAttendance);
     }
-  }, [date, params.subjectId, enrolledStudents, allRecords]);
+  }, [date, params.subjectId, enrolledStudents]);
 
 
   if (!subject) {
