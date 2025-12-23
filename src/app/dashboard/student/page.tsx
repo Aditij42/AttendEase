@@ -224,13 +224,12 @@ export default function StudentDashboard() {
                                          const isSunday = getDay(record.date) === 0;
                                          return (
                                              <div key={record.date.toISOString()} className="flex flex-col items-center">
-                                                 <div className="text-xs text-muted-foreground">{format(record.date, 'dd')}</div>
-                                                 <div className={cn("text-xs text-muted-foreground mb-1", isSunday && "text-primary/80 font-semibold")}>{format(record.date, 'EEE')}</div>
+                                                 <div className={cn("text-xs text-muted-foreground mb-1", isSunday && "text-primary font-semibold")}>{format(record.date, 'dd')}</div>
                                                   <Badge 
                                                     variant={isSunday ? 'outline' : (record.status === 'present' ? 'default' : record.status === 'absent' ? 'destructive' : 'secondary')} 
                                                     className={cn("w-full justify-center h-6", 
                                                         !isSunday && record.status === 'present' ? 'bg-green-500' : '',
-                                                        isSunday && 'border-primary/30 text-primary/80'
+                                                        isSunday && 'border-primary/30 text-primary bg-primary/10'
                                                     )}
                                                   >
                                                     {isSunday ? 'H' : (record.status === 'present' ? 'P' : record.status === 'absent' ? 'A' : '-')}
