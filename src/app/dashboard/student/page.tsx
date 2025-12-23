@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/accordion"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import { students, subjects, attendanceRecords, enrollments, saveData } from "@/lib/data"
+import { students, subjects, attendanceRecords, enrollments, saveData, loadData } from "@/lib/data"
 import type { Student } from "@/lib/types"
 import { format, subDays, getDay } from "date-fns"
 import { Button } from "@/components/ui/button"
@@ -42,6 +42,7 @@ export default function StudentDashboard() {
   const { toast } = useToast()
   
   React.useEffect(() => {
+    loadData();
     try {
       const savedUser = localStorage.getItem('currentUser');
       if (savedUser) {
@@ -49,10 +50,11 @@ export default function StudentDashboard() {
         if (parsedUser && parsedUser.id.startsWith('s')) {
           setStudent(parsedUser);
         } else {
+          // Fallback if user in localstorage is not a student
           setStudent(students[0]);
         }
       } else {
-        setStudent(students[0]);
+         setStudent(students[0]);
       }
     } catch (error) {
       console.error("Failed to parse user from localStorage", error)
@@ -81,10 +83,11 @@ export default function StudentDashboard() {
 
   const getAttendancePercentage = (subjectId: string) => {
     if (!student) return 0;
-    const subjectRecords = attendanceRecords.filter(r => r.studentId === student.id && r.subjectId === subjectId && r.status !== 'unmarked');
-    if (subjectRecords.length === 0) return 0;
-    const presentCount = subjectRecords.filter(r => r.status === 'present').length;
-    return Math.round((presentCount / subjectRecords.length) * 100);
+    const allSubjectRecords = attendanceRecords.filter(r => r.studentId === student.id && r.subjectId === subjectId && r.status !== 'unmarked');
+    if (allSubjectRecords.length === 0) return 100; // If no classes marked, attendance is 100%
+    const presentCount = allSubjectRecords.filter(r => r.status === 'present').length;
+    const totalMarkedClasses = allSubjectRecords.length;
+    return Math.round((presentCount / totalMarkedClasses) * 100);
   }
 
   const getDailyAttendance = (subjectId: string) => {
