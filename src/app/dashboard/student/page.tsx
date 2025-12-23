@@ -83,11 +83,11 @@ export default function StudentDashboard() {
 
   const getAttendancePercentage = (subjectId: string) => {
     if (!student) return 0;
-    const allSubjectRecords = attendanceRecords.filter(r => r.studentId === student.id && r.subjectId === subjectId && r.status !== 'unmarked');
-    if (allSubjectRecords.length === 0) return 100; // If no classes marked, attendance is 100%
-    const presentCount = allSubjectRecords.filter(r => r.status === 'present').length;
-    const totalMarkedClasses = allSubjectRecords.length;
-    return Math.round((presentCount / totalMarkedClasses) * 100);
+    const allSubjectRecords = attendanceRecords.filter(r => r.studentId === student.id && r.subjectId === subjectId);
+    const markedRecords = allSubjectRecords.filter(r => r.status === 'present' || r.status === 'absent');
+    if (markedRecords.length === 0) return 100;
+    const presentCount = markedRecords.filter(r => r.status === 'present').length;
+    return Math.round((presentCount / markedRecords.length) * 100);
   }
 
   const getDailyAttendance = (subjectId: string) => {
@@ -224,18 +224,26 @@ export default function StudentDashboard() {
                                  <h4 className="font-semibold mb-2 text-sm">Daily Attendance (Last 30 Days)</h4>
                                  <div className="grid grid-cols-5 md:grid-cols-10 gap-2">
                                      {dailyAttendance.map(record => {
-                                         const isSunday = getDay(record.date) === 0;
                                          return (
                                              <div key={record.date.toISOString()} className="flex flex-col items-center">
                                                  <div className="text-xs text-muted-foreground mb-1">{format(record.date, 'dd')}</div>
                                                   <Badge 
-                                                    variant={isSunday ? 'outline' : (record.status === 'present' ? 'default' : record.status === 'absent' ? 'destructive' : 'secondary')} 
+                                                    variant={
+                                                        record.status === 'holiday' ? 'outline' :
+                                                        record.status === 'present' ? 'default' : 
+                                                        record.status === 'absent' ? 'destructive' : 
+                                                        'secondary'
+                                                    }
                                                     className={cn("w-full justify-center h-6", 
-                                                        !isSunday && record.status === 'present' ? 'bg-green-500' : '',
-                                                        isSunday && 'border-destructive/30 text-destructive bg-destructive/10'
+                                                        record.status === 'present' ? 'bg-green-500' : '',
+                                                        record.status === 'holiday' && 'border-blue-500/30 text-blue-500 bg-blue-500/10'
                                                     )}
                                                   >
-                                                    {isSunday ? 'H' : (record.status === 'present' ? 'P' : record.status === 'absent' ? 'A' : '-')}
+                                                    {
+                                                        record.status === 'holiday' ? 'H' :
+                                                        record.status === 'present' ? 'P' : 
+                                                        record.status === 'absent' ? 'A' : '-'
+                                                    }
                                                   </Badge>
                                              </div>
                                          )

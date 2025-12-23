@@ -22,7 +22,7 @@ export type Student = {
   gender: 'Male' | 'Female' | 'Other';
 };
 
-export type AttendanceStatus = 'present' | 'absent' | 'unmarked';
+export type AttendanceStatus = 'present' | 'absent' | 'unmarked' | 'holiday';
 
 export type AttendanceRecord = {
   studentId: string;
